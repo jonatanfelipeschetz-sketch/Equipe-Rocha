@@ -1,0 +1,18 @@
+// Cole aqui os dados do seu projeto Firebase (veja o LEIA-ME.md, passo 3).
+// Enquanto apiKey estiver vazio, o site funciona em MODO DEMONSTRAÇÃO (dados só neste aparelho).
+window.CFG = {
+  firebase: {
+    apiKey: "",            // ex.: "AIzaSy..."
+    authDomain: "",        // ex.: "rocha-frontline.firebaseapp.com"
+    projectId: "",         // ex.: "rocha-frontline"
+    appId: ""              // ex.: "1:1234567890:web:abc123"
+  },
+  equipes: ["Dunamis", "Ebenezer", "Kerigma", "Maranata", "Risen"],
+  pesos: { fm: 0.3, arena: 0.5, fam: 1 },
+  // metas: cel = Célula (média/ciclo), fam = Culto/Família (média/ciclo), pd = PD (total/mês), kg = KG do Amor (total/mês)
+  metas: {
+    BETA:  { cel: 3,  fam: 3,  pd: 50,  kg: 6 },
+    ELITE: { cel: 7,  fam: 7,  pd: 100, kg: 12 },
+    SHARK: { cel: 12, fam: 10, pd: 200, kg: 20 }
+  }
+};

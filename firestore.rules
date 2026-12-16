@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Troque pelos e-mails de quem pode lançar (os mesmos cadastrados em Authentication > Users).
+    function permitido() {
+      return request.auth != null && request.auth.token.email in [
+        "lider1@exemplo.com",
+        "lider2@exemplo.com"
+      ];
+    }
+    match /lancamentos/{id} { allow read, write: if permitido(); }
+    match /mensal/{id}      { allow read, write: if permitido(); }
+  }
+}
