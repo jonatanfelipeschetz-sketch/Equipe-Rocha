@@ -42,9 +42,9 @@ Site simples para lançar os números de cada ciclo e do fechamento do mês, e g
 - **Lançar → Fechamento do mês:** KG do Amor, Connect Day, Batismo e Revisão de Vidas.
 - **Relatórios:** escolha Semanal, Mensal ou Anual → **Enviar no WhatsApp** (no celular abre o compartilhamento) ou **Baixar JPEG**.
 
-- **Limpar dados:** na aba Lançar, cada equipe tem o botão **Limpar dados** (apaga só aquela equipe no ciclo, ou no fechamento, que estiver aberto). Embaixo há também o botão para limpar o ciclo de todas as equipes. Sempre pede confirmação.
-- **Escala da Célula:** escolha a equipe e a data, preencha quem fica responsável por cada momento, toque em **Salvar escala** e depois em **Baixar JPEG** ou **Enviar no WhatsApp**. 
-- **Equipes:** estão em `config.js` (Front Line, Emet, Zoe e "A definir"). Para dar nome à 4ª equipe, troque só o `nome` dela, sem mexer no `id`.
+- **Limpar dados:** na aba Lançar, cada célula tem o botão **Limpar dados** (apaga só aquela equipe no ciclo, ou no fechamento, que estiver aberto). Embaixo há também o botão para limpar o ciclo de todas as células. Sempre pede confirmação.
+- **Escala da Célula:** escolha a célula e a data, preencha quem fica responsável por cada momento, toque em **Salvar escala** e depois em **Baixar JPEG** ou **Enviar no WhatsApp**. 
+- **Células:** estão em `config.js` (Front Line, Emet, Zoe e "A definir"). Para dar nome à 4ª equipe, troque só o `nome` dela, sem mexer no `id`.
 - **Período:** os ciclos começam em janeiro de 2027. Dados antigos (2026, equipes Dunamis, Ebenezer, Kerigma, Maranata e Risen) deixam de aparecer; se quiser apagá-los do banco, abra Firestore e exclua os documentos das coleções `lancamentos` e `mensal`.
 
 ## Quem acessa o quê
