@@ -125,7 +125,7 @@ function lancar(){
   const campos=sem?FS:MS;
   h+=EQV().map(eq=>{const ex=(sem?S.rows.find(r=>r.mes==S.mes&&r.ciclo==S.ciclo&&r.equipe==eq):S.men.find(r=>r.mes==S.mes&&r.equipe==eq))||{};
     return `<div class="team"><div class="th"><h3>${nm(eq)}</h3><button class="clr" data-clr="${eq}">Limpar dados</button></div><div class="grid">${campos.map(([f,l])=>`<div><label>${l}</label><input type="number" inputmode="numeric" min="0" placeholder="–" data-e="${eq}" data-f="${f}" value="${ex[f]??""}"></div>`).join("")}</div></div>`}).join("");
-  if(ROLE.admin)h+=`<button class="btn dng" data-clr="*">Limpar ${sem?"ciclo "+S.ciclo:"fechamento"} (todas as equipes)</button>`;
+  if(ROLE.admin)h+=`<button class="btn dng" data-clr="*">Limpar ${sem?"ciclo "+S.ciclo:"fechamento"} (todas as células)</button>`;
   h+=`<div class="save"><button class="btn" id="sv">Salvar ${sem?"ciclo "+S.ciclo:"fechamento"} de ${MES[S.mes-1]}</button></div>`;
   $("#m").innerHTML=h;bind();
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.modo=b.dataset.m;lancar()});
@@ -138,7 +138,7 @@ function lancar(){
     try{await save(sem?"l":"m",rows,sem?["ano","mes","ciclo","equipe"]:["ano","mes","equipe"]);await load();toast("Salvo!");lancar()}catch(e){toast("Erro ao salvar: "+(e.message||e))}}}
 async function limpar(eq){
   const sem=S.modo=="sem",todas=eq=="*",per=sem?`ciclo ${S.ciclo} de ${MES[S.mes-1]}/${S.ano}`:`fechamento de ${MES[S.mes-1]}/${S.ano}`;
-  if(!confirm(`Limpar os dados de ${todas?"TODAS as equipes":nm(eq)} — ${per}?\n\nIsso não pode ser desfeito.`))return;
+  if(!confirm(`Limpar os dados de ${todas?"TODAS as células":nm(eq)} — ${per}?\n\nIsso não pode ser desfeito.`))return;
   const keys=sem?["ano","mes","ciclo","equipe"]:["ano","mes","equipe"],docs=(todas?EQV():[eq]).map(e=>sem?{ano:S.ano,mes:S.mes,ciclo:S.ciclo,equipe:e}:{ano:S.ano,mes:S.mes,equipe:e});
   try{await del(sem?"l":"m",docs,keys);await load();toast("Dados limpos");lancar()}catch(e){toast("Erro ao limpar: "+(e.message||e))}}
 function relat(){
@@ -160,13 +160,13 @@ function rSem(){
   const rs=EQ.map(eq=>({eq,r:S.rows.find(r=>r.mes==S.mes&&r.ciclo==S.ciclo&&r.equipe==eq)}));
   if(!rs.some(x=>x.r))return `<div class="msg">Nenhum lançamento no ciclo ${S.ciclo} de ${MES[S.mes-1]}. Preencha na aba Lançar.</div>`;
   const top=Math.max(...rs.map(x=>x.r?memb(x.r):-1)),T={};FS.forEach(([f])=>T[f]=rs.reduce((a,x)=>a+(x.r?.[f]||0),0));
-  return `<div class="r">${head("Relatório Semanal",`Ciclo ${S.ciclo} · ${MES[S.mes-1]}/${S.ano}`)}<table><tr><th>Equipe</th>${FS.map(([,l])=>`<th>${l}</th>`).join("")}<th>Membresia</th></tr>
+  return `<div class="r">${head("Relatório Semanal",`Ciclo ${S.ciclo} · ${MES[S.mes-1]}/${S.ano}`)}<table><tr><th>Célula</th>${FS.map(([,l])=>`<th>${l}</th>`).join("")}<th>Membresia</th></tr>
   ${rs.map(({eq,r})=>`<tr><td>${nm(eq)}${r&&memb(r)==top&&top>0?' <span class="star">★</span>':""}</td>${FS.map(([f])=>`<td>${r?.[f]??"–"}</td>`).join("")}<td><b>${r?n1(memb(r)):"–"}</b></td></tr>`).join("")}
   <tr class="t"><td>Total</td>${FS.map(([f])=>`<td>${T[f]}</td>`).join("")}<td>${n1(rs.reduce((a,x)=>a+(x.r?memb(x.r):0),0))}</td></tr></table>${foot()}`}
 function rMes(){
   const D=EQ.map(eq=>({eq,s:st(eq,S.mes)}));if(!D.some(x=>x.s.ciclos||x.s.kg||x.s.con||x.s.bat||x.s.rev))return `<div class="msg">Nenhum lançamento em ${MES[S.mes-1]}. Preencha na aba Lançar.</div>`;
   const sm=k=>D.reduce((a,x)=>a+x.s[k],0);
-  return `<div class="r">${head("Relatório Mensal",`${MES[S.mes-1]}/${S.ano}`)}<table><tr><th>Equipe</th><th>Célula<br>média</th><th>Família<br>média</th><th>PD</th><th>KG do<br>Amor</th><th>Connect<br>Day</th><th>Batismo</th><th>Rev.<br>Vidas</th><th>Memb.<br>média</th><th>FINAL</th></tr>
+  return `<div class="r">${head("Relatório Mensal",`${MES[S.mes-1]}/${S.ano}`)}<table><tr><th>Célula</th><th>Célula<br>média</th><th>Família<br>média</th><th>PD</th><th>KG do<br>Amor</th><th>Connect<br>Day</th><th>Batismo</th><th>Rev.<br>Vidas</th><th>Memb.<br>média</th><th>FINAL</th></tr>
   ${D.map(({eq,s})=>`<tr><td>${nm(eq)}<small>${s.ciclos} ciclo${s.ciclos==1?"":"s"}</small></td><td>${n1(s.cel)}<br>${bd(s.l[0])}</td><td>${n1(s.fam)}<br>${bd(s.l[1])}</td><td>${s.t.pd}<br>${bd(s.l[2])}</td><td>${s.kg}<br>${bd(s.l[3])}</td><td>${s.con}</td><td>${s.bat}</td><td>${s.rev}</td><td><b>${n1(s.mem)}</b></td><td>${bd(s.fin)}</td></tr>`).join("")}
   <tr class="t"><td>Total</td><td></td><td></td><td>${D.reduce((a,x)=>a+x.s.t.pd,0)}</td><td>${sm("kg")}</td><td>${sm("con")}</td><td>${sm("bat")}</td><td>${sm("rev")}</td><td>${n1(D.reduce((a,x)=>a+(x.s.mem||0),0))}</td><td></td></tr></table>
   <div class="leg">FINAL = menor nível entre Célula, Família, PD e KG do Amor. Metas SHARK: Célula ${MT.SHARK.cel} · Família ${MT.SHARK.fam} · PD ${MT.SHARK.pd} · KG ${MT.SHARK.kg}</div>${foot()}`}
@@ -175,7 +175,7 @@ function rAno(){
     return {eq,ms,pd:ms.reduce((a,s)=>a+s.t.pd,0),kg:ms.reduce((a,s)=>a+s.kg,0),con:ms.reduce((a,s)=>a+s.con,0),bat:ms.reduce((a,s)=>a+s.bat,0),rev:ms.reduce((a,s)=>a+s.rev,0),mem:mm.length?mm.reduce((a,v)=>a+v,0)/mm.length:null,sh:ms.filter(s=>s.fin==3).length}});
   if(!D.some(x=>x.pd||x.kg||x.mem!=null))return `<div class="msg">Nenhum lançamento em ${S.ano}.</div>`;
   const top=Math.max(...D.map(x=>x.pd));
-  return `<div class="r">${head("Relatório Anual",String(S.ano))}<table><tr><th>Equipe</th><th>PD<br>no ano</th><th>KG do<br>Amor</th><th>Connect<br>Day</th><th>Batismo</th><th>Rev.<br>Vidas</th><th>Memb.<br>média</th><th>Meses<br>SHARK</th></tr>
+  return `<div class="r">${head("Relatório Anual",String(S.ano))}<table><tr><th>Célula</th><th>PD<br>no ano</th><th>KG do<br>Amor</th><th>Connect<br>Day</th><th>Batismo</th><th>Rev.<br>Vidas</th><th>Memb.<br>média</th><th>Meses<br>SHARK</th></tr>
   ${D.map(x=>`<tr><td>${nm(x.eq)}${x.pd==top&&top>0?' <span class="star">★</span>':""}</td><td><b>${x.pd}</b></td><td>${x.kg}</td><td>${x.con}</td><td>${x.bat}</td><td>${x.rev}</td><td>${n1(x.mem)}</td><td>${x.sh}</td></tr>`).join("")}
   <tr class="t"><td>Total</td>${["pd","kg","con","bat","rev"].map(k=>`<td>${D.reduce((a,x)=>a+x[k],0)}</td>`).join("")}<td>${n1(D.reduce((a,x)=>a+(x.mem||0),0))}</td><td>${D.reduce((a,x)=>a+x.sh,0)}</td></tr></table>
   <table style="margin-top:22px;font-size:16px"><tr><th>Membresia/mês</th>${MES.map(m=>`<th>${m.slice(0,3)}</th>`).join("")}</tr>${D.map(x=>`<tr><td>${nm(x.eq)}</td>${x.ms.map(s=>`<td>${n1(s.mem)}</td>`).join("")}</tr>`).join("")}</table>${foot()}`}
@@ -193,7 +193,7 @@ const isoHoje=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMon
 const dataBR=iso=>{if(!iso)return"—";const[y,m,d]=iso.split("-").map(Number),t=new Date(y,m-1,d).toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1)};
 function minhaEq(){return ROLE.admin?null:ROLE.eq}
 function escHtml(eq,data,v){
-  return `<div class="r">${head("Escala da Célula","Equipe "+nm(eq))}<table class="es"><tr class="dt"><td>Data</td><td>${esc(dataBR(data))}</td></tr>
+  return `<div class="r">${head("Escala da Célula","Célula "+nm(eq))}<table class="es"><tr class="dt"><td>Data</td><td>${esc(dataBR(data))}</td></tr>
   ${MOM.map(([k,l])=>`<tr><td>${l}</td>${v[k]?`<td>${esc(v[k])}</td>`:'<td class="mu">—</td>'}</tr>`).join("")}</table>
   <div class="rf"><span>Gerado em ${new Date().toLocaleDateString("pt-BR")}</span><span></span></div></div>`}
 async function escala(){
@@ -218,7 +218,7 @@ function login(msg=""){
 async function start(sess){
   if(!sess)return login();S.user=sess.user.email;
   const p=papel(S.user);
-  if(!p){$("#app").innerHTML=`<div class="login"><img src="logo.jpg" alt="Rocha"><p style="margin:16px 0">Este e-mail (${esc(S.user)}) ainda não tem acesso a nenhuma equipe. Fale com o administrador.</p><button class="btn" id="sair">Sair</button></div>`;$("#sair").onclick=()=>au.signOut();return}
+  if(!p){$("#app").innerHTML=`<div class="login"><img src="logo.jpg" alt="Rocha"><p style="margin:16px 0">Este e-mail (${esc(S.user)}) ainda não tem acesso a nenhuma célula. Fale com o administrador.</p><button class="btn" id="sair">Sair</button></div>`;$("#sair").onclick=()=>au.signOut();return}
   ROLE=p;S.aba="lan";
   try{await load()}catch(e){toast("Erro ao carregar: "+(e.message||e))}shell();draw()}
 if(demo)load().then(()=>{shell();draw()});
