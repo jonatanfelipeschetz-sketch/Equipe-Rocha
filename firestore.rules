@@ -15,7 +15,7 @@ service cloud.firestore {
       return request.auth == null ? "" : {
         "lucas.spectrys@hotmail.com": "frontline",
         "thaismoraes2507@gmail.com":  "frontline",
-        "nathalicarceno@gmail.com": "a definir",
+        "nathalicarceno@gmail.com": "adefinir",
         "arceno.gui@gmail.com":       "emet",
         "amaralpaula221@gmail.com":   "zoe"
       }.get(request.auth.token.email, "");
