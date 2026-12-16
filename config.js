@@ -23,7 +23,7 @@ window.CFG = {
   lideres: {
     "lucas.spectrys@hotmail.com":  "frontline",
     "thaismoraes2507@gmail.com":   "frontline",
-    "nathalicarceno@gmail.com": "A definir",
+    "nathalicarceno@gmail.com": "adefinir",
     "arceno.gui@gmail.com":        "emet",
     "amaralpaula221@gmail.com":    "zoe",
   },
