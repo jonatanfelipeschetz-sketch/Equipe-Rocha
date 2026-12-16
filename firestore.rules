@@ -16,7 +16,8 @@ service cloud.firestore {
         "lucas.spectrys@hotmail.com": "frontline",
         "thaismoraes2507@gmail.com":  "frontline",
         "arceno.gui@gmail.com":       "emet",
-        "amaralpaula221@gmail.com":   "zoe"
+        "amaralpaula221@gmail.com":   "zoe",
+"nathalicarceno@gmail.com": "a definir"
       }.get(request.auth.token.email, "");
     }
     function doLider(eq) { return eqLider() != "" && eq == eqLider(); }
