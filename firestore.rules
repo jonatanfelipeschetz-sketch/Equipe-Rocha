@@ -1,15 +1,41 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Troque pelos e-mails de quem pode lançar (os mesmos cadastrados em Authentication > Users).
-    function permitido() {
+
+    // Administrador geral: acesso total.
+    function admin() {
       return request.auth != null && request.auth.token.email in [
-        "lider1@exemplo.com",
-        "lider2@exemplo.com"
+        "jonatan.felipeschetz@gmail.com",
+        "jonatan.felipeschetz@icloud.com"
       ];
     }
-    match /lancamentos/{id} { allow read, write: if permitido(); }
-    match /mensal/{id}      { allow read, write: if permitido(); }
-    match /escalas/{id}     { allow read, write: if permitido(); }
+
+    // Líderes: cada e-mail -> id da equipe (os mesmos ids do config.js).
+    function eqLider() {
+      return request.auth == null ? "" : {
+        "lucas.spectrys@hotmail.com": "frontline",
+        "thaismoraes2507@gmail.com":  "frontline",
+        "arceno.gui@gmail.com":       "emet",
+        "amaralpaula221@gmail.com":   "zoe"
+      }.get(request.auth.token.email, "");
+    }
+    function doLider(eq) { return eqLider() != "" && eq == eqLider(); }
+
+    // Lançamentos semanais e fechamento do mês (cada documento tem o campo "equipe").
+    match /lancamentos/{id} {
+      allow read, delete: if admin() || doLider(resource.data.equipe);
+      allow create: if admin() || doLider(request.resource.data.equipe);
+      allow update: if admin() || (doLider(resource.data.equipe) && doLider(request.resource.data.equipe));
+    }
+    match /mensal/{id} {
+      allow read, delete: if admin() || doLider(resource.data.equipe);
+      allow create: if admin() || doLider(request.resource.data.equipe);
+      allow update: if admin() || (doLider(resource.data.equipe) && doLider(request.resource.data.equipe));
+    }
+
+    // Escala da Célula: o id do documento começa com o id da equipe (ex.: zoe_2027-01-09).
+    match /escalas/{id} {
+      allow read, write: if admin() || (eqLider() != "" && id.split("_")[0] == eqLider());
+    }
   }
 }

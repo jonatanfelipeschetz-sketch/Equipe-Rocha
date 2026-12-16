@@ -70,10 +70,18 @@ const hoje=new Date(),demo=!(CF.firebase&&CF.firebase.apiKey);
 if(!demo)firebase.initializeApp(CF.firebase);
 const db=demo?null:firebase.firestore(),au=demo?null:firebase.auth();
 let S={ano:Math.max(A0,hoje.getFullYear()),mes:hoje.getFullYear()<A0?1:hoje.getMonth()+1,ciclo:1,rows:[],men:[],aba:"lan",modo:"sem",rep:"sem",user:"demo"};
+let ROLE={admin:true,eq:null};
+const EQV=()=>ROLE.admin?EQ:[ROLE.eq];
+function papel(email){
+  const e=String(email||"").toLowerCase(),ad=(CF.admins||[]).map(x=>x.toLowerCase());
+  if(ad.includes(e))return{admin:true,eq:null};
+  const L=Object.fromEntries(Object.entries(CF.lideres||{}).map(([k,v])=>[k.toLowerCase(),v]));
+  return EQ.includes(L[e])?{admin:false,eq:L[e]}:null}
 const ls=k=>JSON.parse(localStorage.getItem("rocha_"+k)||"[]"),TB={l:"lancamentos",m:"mensal",e:"escalas"};
 async function load(){
-  if(demo){S.rows=ls("l").filter(r=>r.ano==S.ano);S.men=ls("m").filter(r=>r.ano==S.ano);return}
-  const q=c=>db.collection(c).where("ano","==",S.ano).get().then(x=>x.docs.map(d=>d.data()));
+  const eqf=ROLE.admin?null:ROLE.eq;
+  if(demo){const f=r=>r.ano==S.ano&&(!eqf||r.equipe==eqf);S.rows=ls("l").filter(f);S.men=ls("m").filter(f);return}
+  const q=c=>{let r=db.collection(c).where("ano","==",S.ano);if(eqf)r=r.where("equipe","==",eqf);return r.get().then(x=>x.docs.map(d=>d.data()))};
   const [a,b]=await Promise.all([q("lancamentos"),q("mensal")]);S.rows=a;S.men=b}
 async function save(t,rows,keys){
   if(demo){const all=ls(t);rows.forEach(n=>{const i=all.findIndex(o=>keys.every(k=>o[k]==n[k]));i<0?all.push(n):all[i]=n});localStorage.setItem("rocha_"+t,JSON.stringify(all));return}
@@ -97,9 +105,10 @@ function st(eq,mes){
 const bd=l=>`<i class="b${l}">${l==3?"★ ":""}${NM[l]}</i>`;
 // ---------- telas ----------
 function shell(){
+  if(!ROLE.admin&&S.aba=="rel")S.aba="lan";
   $("#app").innerHTML=`${demo?'<div class="demo">Modo demonstração – os dados ficam só neste aparelho</div>':""}
-  <div class="top"><img src="logo.jpg" alt="Rocha"><div><h1>Equipe Rocha</h1><small>${S.ano}</small></div><div class="sp"></div>${demo?"":'<button class="link" id="sair">Sair</button>'}</div>
-  <nav><button data-a="lan">Lançar</button><button data-a="rel">Relatórios</button><button data-a="esc">Escala da Célula</button></nav><main id="m"></main>`;
+  <div class="top"><img src="logo.jpg" alt="Rocha"><div><h1>Equipe Rocha</h1><small>${ROLE.eq?nm(ROLE.eq)+" · ":""}${S.ano}</small></div><div class="sp"></div>${demo?"":'<button class="link" id="sair">Sair</button>'}</div>
+  <nav><button data-a="lan">Lançar</button>${ROLE.admin?'<button data-a="rel">Relatórios</button>':""}<button data-a="esc">Escala da Célula</button></nav><main id="m"></main>`;
   document.querySelectorAll("nav button").forEach(b=>{b.classList.toggle("on",b.dataset.a==S.aba);b.onclick=()=>{S.aba=b.dataset.a;shell();draw()}});
   if(!demo)$("#sair").onclick=()=>au.signOut()}
 const opts=(a,sel)=>a.map(([v,t])=>`<option value="${v}" ${v==sel?"selected":""}>${t}</option>`).join("");
@@ -114,23 +123,23 @@ function lancar(){
   let h=bar()+`<div class="seg" style="margin-bottom:10px"><button data-m="sem" class="${sem?"on":""}">Semanal (ciclo)</button><button data-m="men" class="${sem?"":"on"}">Fechamento do mês</button></div>`;
   if(sem)h+=`<div class="chips" style="margin-bottom:14px">${[1,2,3,4,5].map(c=>`<button data-c="${c}" class="${c==S.ciclo?"on":""} ${has(c)?"has":""}">Ciclo ${c}</button>`).join("")}</div>`;
   const campos=sem?FS:MS;
-  h+=EQ.map(eq=>{const ex=(sem?S.rows.find(r=>r.mes==S.mes&&r.ciclo==S.ciclo&&r.equipe==eq):S.men.find(r=>r.mes==S.mes&&r.equipe==eq))||{};
+  h+=EQV().map(eq=>{const ex=(sem?S.rows.find(r=>r.mes==S.mes&&r.ciclo==S.ciclo&&r.equipe==eq):S.men.find(r=>r.mes==S.mes&&r.equipe==eq))||{};
     return `<div class="team"><div class="th"><h3>${nm(eq)}</h3><button class="clr" data-clr="${eq}">Limpar dados</button></div><div class="grid">${campos.map(([f,l])=>`<div><label>${l}</label><input type="number" inputmode="numeric" min="0" placeholder="–" data-e="${eq}" data-f="${f}" value="${ex[f]??""}"></div>`).join("")}</div></div>`}).join("");
-  h+=`<button class="btn dng" data-clr="*">Limpar ${sem?"ciclo "+S.ciclo:"fechamento"} (todas as equipes)</button>`;
+  if(ROLE.admin)h+=`<button class="btn dng" data-clr="*">Limpar ${sem?"ciclo "+S.ciclo:"fechamento"} (todas as equipes)</button>`;
   h+=`<div class="save"><button class="btn" id="sv">Salvar ${sem?"ciclo "+S.ciclo:"fechamento"} de ${MES[S.mes-1]}</button></div>`;
   $("#m").innerHTML=h;bind();
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.modo=b.dataset.m;lancar()});
   document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{S.ciclo=+b.dataset.c;lancar()});
   document.querySelectorAll("[data-clr]").forEach(b=>b.onclick=()=>limpar(b.dataset.clr));
   $("#sv").onclick=async()=>{
-    const rows=EQ.map(eq=>{const o=sem?{ano:S.ano,mes:S.mes,ciclo:S.ciclo,equipe:eq,por:S.user}:{ano:S.ano,mes:S.mes,equipe:eq,por:S.user};let any=false;
+    const rows=EQV().map(eq=>{const o=sem?{ano:S.ano,mes:S.mes,ciclo:S.ciclo,equipe:eq,por:S.user}:{ano:S.ano,mes:S.mes,equipe:eq,por:S.user};let any=false;
       campos.forEach(([f])=>{const v=document.querySelector(`[data-e="${eq}"][data-f="${f}"]`).value;o[f]=v===""?null:Math.max(0,Math.round(+v));if(v!=="")any=true});return any?o:null}).filter(Boolean);
     if(!rows.length)return toast("Preencha pelo menos um número");
     try{await save(sem?"l":"m",rows,sem?["ano","mes","ciclo","equipe"]:["ano","mes","equipe"]);await load();toast("Salvo!");lancar()}catch(e){toast("Erro ao salvar: "+(e.message||e))}}}
 async function limpar(eq){
   const sem=S.modo=="sem",todas=eq=="*",per=sem?`ciclo ${S.ciclo} de ${MES[S.mes-1]}/${S.ano}`:`fechamento de ${MES[S.mes-1]}/${S.ano}`;
   if(!confirm(`Limpar os dados de ${todas?"TODAS as equipes":nm(eq)} — ${per}?\n\nIsso não pode ser desfeito.`))return;
-  const keys=sem?["ano","mes","ciclo","equipe"]:["ano","mes","equipe"],docs=(todas?EQ:[eq]).map(e=>sem?{ano:S.ano,mes:S.mes,ciclo:S.ciclo,equipe:e}:{ano:S.ano,mes:S.mes,equipe:e});
+  const keys=sem?["ano","mes","ciclo","equipe"]:["ano","mes","equipe"],docs=(todas?EQV():[eq]).map(e=>sem?{ano:S.ano,mes:S.mes,ciclo:S.ciclo,equipe:e}:{ano:S.ano,mes:S.mes,equipe:e});
   try{await del(sem?"l":"m",docs,keys);await load();toast("Dados limpos");lancar()}catch(e){toast("Erro ao limpar: "+(e.message||e))}}
 function relat(){
   const R={sem:"Semanal",mes:"Mensal",ano:"Anual"};
@@ -182,7 +191,7 @@ async function exp(share,el,nome){
 const MOM=[["abertura","Abertura"],["quebra","Quebra Gelo"],["louvor","Louvor"],["palavra","Palavra e Apelo"],["kg","Kg do Amor"],["parceiro","Parceiro de Deus"],["cadeira","Cadeira Vazia"],["caixinha","Caixinha dos Milagres"],["avisos","Avisos"],["oracao","Oração e Benção Final"],["lanche","Lanche"]];
 const isoHoje=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const dataBR=iso=>{if(!iso)return"—";const[y,m,d]=iso.split("-").map(Number),t=new Date(y,m-1,d).toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1)};
-function minhaEq(){const L=Object.fromEntries(Object.entries(CF.lideres||{}).map(([k,v])=>[k.toLowerCase(),v]));const e=L[String(S.user||"").toLowerCase()];return EQ.includes(e)?e:null}
+function minhaEq(){return ROLE.admin?null:ROLE.eq}
 function escHtml(eq,data,v){
   return `<div class="r">${head("Escala da Célula","Equipe "+nm(eq))}<table class="es"><tr class="dt"><td>Data</td><td>${esc(dataBR(data))}</td></tr>
   ${MOM.map(([k,l])=>`<tr><td>${l}</td>${v[k]?`<td>${esc(v[k])}</td>`:'<td class="mu">—</td>'}</tr>`).join("")}</table>
@@ -208,6 +217,9 @@ function login(msg=""){
   $("#go").onclick=async()=>{try{await au.signInWithEmailAndPassword($("#em").value.trim(),$("#pw").value)}catch(e){login("E-mail ou senha incorretos.")}}}
 async function start(sess){
   if(!sess)return login();S.user=sess.user.email;
+  const p=papel(S.user);
+  if(!p){$("#app").innerHTML=`<div class="login"><img src="logo.jpg" alt="Rocha"><p style="margin:16px 0">Este e-mail (${esc(S.user)}) ainda não tem acesso a nenhuma equipe. Fale com o administrador.</p><button class="btn" id="sair">Sair</button></div>`;$("#sair").onclick=()=>au.signOut();return}
+  ROLE=p;S.aba="lan";
   try{await load()}catch(e){toast("Erro ao carregar: "+(e.message||e))}shell();draw()}
 if(demo)load().then(()=>{shell();draw()});
 else au.onAuthStateChanged(u=>start(u?{user:u}:null));

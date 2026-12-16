@@ -43,9 +43,14 @@ Site simples para lançar os números de cada ciclo e do fechamento do mês, e g
 - **Relatórios:** escolha Semanal, Mensal ou Anual → **Enviar no WhatsApp** (no celular abre o compartilhamento) ou **Baixar JPEG**.
 
 - **Limpar dados:** na aba Lançar, cada equipe tem o botão **Limpar dados** (apaga só aquela equipe no ciclo, ou no fechamento, que estiver aberto). Embaixo há também o botão para limpar o ciclo de todas as equipes. Sempre pede confirmação.
-- **Escala da Célula:** escolha a equipe e a data, preencha quem fica responsável por cada momento, toque em **Salvar escala** e depois em **Baixar JPEG** ou **Enviar no WhatsApp**. Para cada líder ver só a própria equipe, preencha `lideres` no `config.js`.
+- **Escala da Célula:** escolha a equipe e a data, preencha quem fica responsável por cada momento, toque em **Salvar escala** e depois em **Baixar JPEG** ou **Enviar no WhatsApp**. 
 - **Equipes:** estão em `config.js` (Front Line, Emet, Zoe e "A definir"). Para dar nome à 4ª equipe, troque só o `nome` dela, sem mexer no `id`.
 - **Período:** os ciclos começam em janeiro de 2027. Dados antigos (2026, equipes Dunamis, Ebenezer, Kerigma, Maranata e Risen) deixam de aparecer; se quiser apagá-los do banco, abra Firestore e exclua os documentos das coleções `lancamentos` e `mensal`.
+
+## Quem acessa o quê
+- **Administrador geral** (`admins` no `config.js` e em `firestore.rules`): tudo — todas as equipes, Lançar, Escala da Célula e Relatórios.
+- **Líderes** (`lideres`): só a própria equipe, nas abas Lançar e Escala da Célula. Não veem Relatórios. A proteção real está em `firestore.rules`.
+- Para incluir ou trocar alguém: edite `lideres` no `config.js` **e** a lista `eqLider()` em `firestore.rules`, e publique as regras de novo.
 
 ## Regras de cálculo (iguais às da planilha)
 - Membresia do ciclo = Fé e Milagres × 0,3 + Arena × 0,5 + Família × 1.
