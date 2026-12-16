@@ -1,4 +1,4 @@
-# Equipe Rocha · Front Line — sistema de lançamento (versão Firebase)
+# Equipe Rocha — sistema de lançamento (versão Firebase)
 
 Site simples para lançar os números de cada ciclo e do fechamento do mês, e gerar relatórios
 **semanal, mensal e anual em JPEG** para o grupo do WhatsApp. Várias pessoas acessam, cada uma com seu login.
@@ -41,6 +41,11 @@ Site simples para lançar os números de cada ciclo e do fechamento do mês, e g
 - **Lançar → Semanal:** escolha mês e ciclo, digite os números de cada equipe e toque em **Salvar**. Dá para voltar e corrigir depois.
 - **Lançar → Fechamento do mês:** KG do Amor, Connect Day, Batismo e Revisão de Vidas.
 - **Relatórios:** escolha Semanal, Mensal ou Anual → **Enviar no WhatsApp** (no celular abre o compartilhamento) ou **Baixar JPEG**.
+
+- **Limpar dados:** na aba Lançar, cada equipe tem o botão **Limpar dados** (apaga só aquela equipe no ciclo, ou no fechamento, que estiver aberto). Embaixo há também o botão para limpar o ciclo de todas as equipes. Sempre pede confirmação.
+- **Escala da Célula:** escolha a equipe e a data, preencha quem fica responsável por cada momento, toque em **Salvar escala** e depois em **Baixar JPEG** ou **Enviar no WhatsApp**. Para cada líder ver só a própria equipe, preencha `lideres` no `config.js`.
+- **Equipes:** estão em `config.js` (Front Line, Emet, Zoe e "A definir"). Para dar nome à 4ª equipe, troque só o `nome` dela, sem mexer no `id`.
+- **Período:** os ciclos começam em janeiro de 2027. Dados antigos (2026, equipes Dunamis, Ebenezer, Kerigma, Maranata e Risen) deixam de aparecer; se quiser apagá-los do banco, abra Firestore e exclua os documentos das coleções `lancamentos` e `mensal`.
 
 ## Regras de cálculo (iguais às da planilha)
 - Membresia do ciclo = Fé e Milagres × 0,3 + Arena × 0,5 + Família × 1.

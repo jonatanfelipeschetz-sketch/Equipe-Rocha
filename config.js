@@ -2,12 +2,23 @@
 // Enquanto apiKey estiver vazio, o site funciona em MODO DEMONSTRAÇÃO (dados só neste aparelho).
 window.CFG = {
   firebase: {
-    apiKey: "AIzaSyBubtxU3smbMgGkP6bbjZ3Y9bLPympnq1I",            // ex.: "AIzaSy..."
-    authDomain: "equipe-rocha.firebaseapp.com",        // ex.: "rocha-frontline.firebaseapp.com"
-    projectId: "equipe-rocha",         // ex.: "rocha-frontline"
-    appId: "1:482420623690:web:cf60bef8161d2b490f19b3"              // ex.: "1:1234567890:web:abc123"
+    apiKey: "",            // ex.: "AIzaSy..."
+    authDomain: "",        // ex.: "rocha-frontline.firebaseapp.com"
+    projectId: "",         // ex.: "rocha-frontline"
+    appId: ""              // ex.: "1:1234567890:web:abc123"
   },
-  equipes: ["Dunamis", "Ebenezer", "Kerigma", "Maranata", "Risen"],
+  // Os dados ficam ligados ao "id". Para renomear uma equipe depois (ex.: "A definir"), troque só o "nome".
+  equipes: [
+    { id: "frontline", nome: "Front Line" },
+    { id: "emet",      nome: "Emet" },
+    { id: "zoe",       nome: "Zoe" },
+    { id: "adefinir",  nome: "A definir" }   // quando souber o nome, troque aqui
+  ],
+  // Os ciclos começam em janeiro de 2027.
+  inicio: { ano: 2027, mes: 1 },
+  // (Opcional) e-mail do líder -> id da equipe. Com isso, na aba "Escala da Célula" o líder só vê a própria equipe.
+  // Quem não estiver na lista vê todas as equipes. Ex.: "lider@exemplo.com": "emet"
+  lideres: {},
   pesos: { fm: 0.3, arena: 0.5, fam: 1 },
   // metas: cel = Célula (média/ciclo), fam = Culto/Família (média/ciclo), pd = PD (total/mês), kg = KG do Amor (total/mês)
   metas: {

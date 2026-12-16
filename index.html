@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#131D26"><title>Equipe Rocha · Front Line</title><link rel="icon" href="logo.jpg">
+<meta name="theme-color" content="#131D26"><title>Equipe Rocha</title><link rel="icon" href="logo.jpg">
 <style>
 :root{--bg:#131D26;--bg2:#1B2835;--bg3:#233445;--sand:#F2CD98;--brown:#9D6E50;--txt:#F7ECDA;--mut:#93A4B4;--line:#2E4156}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -35,6 +35,14 @@ select{flex:1;min-width:110px}
 .login{max-width:360px;margin:8vh auto;padding:20px;text-align:center}.login img{width:200px;border-radius:20px}.login input{width:100%;margin:6px 0}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--sand);color:var(--bg);padding:11px 18px;border-radius:12px;font-weight:700;z-index:9;max-width:90%}
 .scroll{overflow:hidden}
+nav button{font-size:13px}
+.bar input[type=date]{flex:1;min-width:140px}
+.th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.th h3{margin:0!important}
+.clr{background:none;border:1px solid #a55;color:#e9a;border-radius:8px;padding:6px 10px;font-size:12px;min-height:34px;white-space:nowrap}
+.btn.dng{background:none;border:1px solid #a55;color:#e9a;margin-top:6px}
+.fl{display:block;font-size:12px;color:var(--mut);margin-bottom:10px}.fl input{width:100%;margin-top:3px;font-size:16px}
+.es td:last-child{text-align:left;font-size:22px;font-weight:700;padding-left:18px}.es td:first-child{width:300px;font-size:19px}
+.es td.mu{color:var(--mut);font-weight:400}.es tr.dt td{background:var(--bg2);color:var(--sand);font-size:24px;font-weight:800}
 /* ===== relatório (largura fixa 1000px para virar imagem) ===== */
 .r{width:1000px;background:var(--bg);color:var(--txt);padding:34px 36px 26px;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
 .rh{display:flex;align-items:center;gap:22px;border-bottom:4px solid var(--brown);padding-bottom:20px;margin-bottom:22px}
@@ -55,14 +63,14 @@ select{flex:1;min-width:110px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
-const $=s=>document.querySelector(s),CF=window.CFG,EQ=CF.equipes,W=CF.pesos,MT=CF.metas;
+const $=s=>document.querySelector(s),CF=window.CFG,EQ=CF.equipes.map(e=>e.id),NOME=Object.fromEntries(CF.equipes.map(e=>[e.id,e.nome])),nm=id=>NOME[id]||id,A0=(CF.inicio&&CF.inicio.ano)||2027,W=CF.pesos,MT=CF.metas;
 const MES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"],NM=["-","BETA","ELITE","SHARK"];
 const FS=[["fm","Fé e Milagres"],["celula","Célula"],["arena","Arena"],["familia","Família"],["pd","PD"]],MS=[["kg","KG do Amor"],["connect","Connect Day"],["batismo","Batismo"],["revisao","Revisão de Vidas"]];
 const hoje=new Date(),demo=!(CF.firebase&&CF.firebase.apiKey);
 if(!demo)firebase.initializeApp(CF.firebase);
 const db=demo?null:firebase.firestore(),au=demo?null:firebase.auth();
-let S={ano:hoje.getFullYear(),mes:hoje.getMonth()+1,ciclo:1,rows:[],men:[],aba:"lan",modo:"sem",rep:"sem",user:"demo"};
-const ls=k=>JSON.parse(localStorage.getItem("rocha_"+k)||"[]"),TB={l:"lancamentos",m:"mensal"};
+let S={ano:Math.max(A0,hoje.getFullYear()),mes:hoje.getFullYear()<A0?1:hoje.getMonth()+1,ciclo:1,rows:[],men:[],aba:"lan",modo:"sem",rep:"sem",user:"demo"};
+const ls=k=>JSON.parse(localStorage.getItem("rocha_"+k)||"[]"),TB={l:"lancamentos",m:"mensal",e:"escalas"};
 async function load(){
   if(demo){S.rows=ls("l").filter(r=>r.ano==S.ano);S.men=ls("m").filter(r=>r.ano==S.ano);return}
   const q=c=>db.collection(c).where("ano","==",S.ano).get().then(x=>x.docs.map(d=>d.data()));
@@ -70,6 +78,13 @@ async function load(){
 async function save(t,rows,keys){
   if(demo){const all=ls(t);rows.forEach(n=>{const i=all.findIndex(o=>keys.every(k=>o[k]==n[k]));i<0?all.push(n):all[i]=n});localStorage.setItem("rocha_"+t,JSON.stringify(all));return}
   const bt=db.batch();rows.forEach(r=>bt.set(db.collection(TB[t]).doc(keys.map(k=>r[k]).join("_")),r));await bt.commit()}
+async function del(t,rows,keys){
+  if(demo){const all=ls(t).filter(o=>!rows.some(n=>keys.every(k=>o[k]==n[k])));localStorage.setItem("rocha_"+t,JSON.stringify(all));return}
+  const bt=db.batch();rows.forEach(r=>bt.delete(db.collection(TB[t]).doc(keys.map(k=>r[k]).join("_"))));await bt.commit()}
+async function getEsc(eq,data){
+  if(demo)return ls("e").find(o=>o.equipe==eq&&o.data==data)||null;
+  const d=await db.collection("escalas").doc(eq+"_"+data).get();return d.exists?d.data():null}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
 const n1=v=>v==null?"–":String(Math.round(v*10)/10).replace(".",","),memb=r=>(r.fm||0)*W.fm+(r.arena||0)*W.arena+(r.familia||0)*W.fam;
 const lvl=(v,k)=>v==null?0:v>=MT.SHARK[k]?3:v>=MT.ELITE[k]?2:v>=MT.BETA[k]?1:0;
@@ -83,33 +98,40 @@ const bd=l=>`<i class="b${l}">${l==3?"★ ":""}${NM[l]}</i>`;
 // ---------- telas ----------
 function shell(){
   $("#app").innerHTML=`${demo?'<div class="demo">Modo demonstração – os dados ficam só neste aparelho</div>':""}
-  <div class="top"><img src="logo.jpg" alt="Rocha"><div><h1>Equipe Rocha</h1><small>Front Line · ${S.ano}</small></div><div class="sp"></div>${demo?"":'<button class="link" id="sair">Sair</button>'}</div>
-  <nav><button data-a="lan">Lançar</button><button data-a="rel">Relatórios</button></nav><main id="m"></main>`;
+  <div class="top"><img src="logo.jpg" alt="Rocha"><div><h1>Equipe Rocha</h1><small>${S.ano}</small></div><div class="sp"></div>${demo?"":'<button class="link" id="sair">Sair</button>'}</div>
+  <nav><button data-a="lan">Lançar</button><button data-a="rel">Relatórios</button><button data-a="esc">Escala da Célula</button></nav><main id="m"></main>`;
   document.querySelectorAll("nav button").forEach(b=>{b.classList.toggle("on",b.dataset.a==S.aba);b.onclick=()=>{S.aba=b.dataset.a;shell();draw()}});
   if(!demo)$("#sair").onclick=()=>au.signOut()}
 const opts=(a,sel)=>a.map(([v,t])=>`<option value="${v}" ${v==sel?"selected":""}>${t}</option>`).join("");
-const anos=()=>[S.ano-1,S.ano,S.ano+1].map(a=>[a,a]);
+const anos=()=>{const a=[];for(let y=A0;y<=Math.max(A0+1,hoje.getFullYear()+1,S.ano);y++)a.push([y,y]);return a};
 function bar(extra=""){return `<div class="bar"><select id="mes">${opts(MES.map((m,i)=>[i+1,m]),S.mes)}</select><select id="ano">${opts(anos(),S.ano)}</select>${extra}</div>`}
 function bind(){
   $("#mes").onchange=e=>{S.mes=+e.target.value;draw()};
   $("#ano").onchange=async e=>{S.ano=+e.target.value;await load();shell();draw()}}
-function draw(){S.aba=="lan"?lancar():relat()}
+function draw(){S.aba=="lan"?lancar():S.aba=="rel"?relat():escala()}
 function lancar(){
   const sem=S.modo=="sem",has=c=>S.rows.some(r=>r.mes==S.mes&&r.ciclo==c);
   let h=bar()+`<div class="seg" style="margin-bottom:10px"><button data-m="sem" class="${sem?"on":""}">Semanal (ciclo)</button><button data-m="men" class="${sem?"":"on"}">Fechamento do mês</button></div>`;
   if(sem)h+=`<div class="chips" style="margin-bottom:14px">${[1,2,3,4,5].map(c=>`<button data-c="${c}" class="${c==S.ciclo?"on":""} ${has(c)?"has":""}">Ciclo ${c}</button>`).join("")}</div>`;
   const campos=sem?FS:MS;
   h+=EQ.map(eq=>{const ex=(sem?S.rows.find(r=>r.mes==S.mes&&r.ciclo==S.ciclo&&r.equipe==eq):S.men.find(r=>r.mes==S.mes&&r.equipe==eq))||{};
-    return `<div class="team"><h3>${eq}</h3><div class="grid">${campos.map(([f,l])=>`<div><label>${l}</label><input type="number" inputmode="numeric" min="0" placeholder="–" data-e="${eq}" data-f="${f}" value="${ex[f]??""}"></div>`).join("")}</div></div>`}).join("");
+    return `<div class="team"><div class="th"><h3>${nm(eq)}</h3><button class="clr" data-clr="${eq}">Limpar dados</button></div><div class="grid">${campos.map(([f,l])=>`<div><label>${l}</label><input type="number" inputmode="numeric" min="0" placeholder="–" data-e="${eq}" data-f="${f}" value="${ex[f]??""}"></div>`).join("")}</div></div>`}).join("");
+  h+=`<button class="btn dng" data-clr="*">Limpar ${sem?"ciclo "+S.ciclo:"fechamento"} (todas as equipes)</button>`;
   h+=`<div class="save"><button class="btn" id="sv">Salvar ${sem?"ciclo "+S.ciclo:"fechamento"} de ${MES[S.mes-1]}</button></div>`;
   $("#m").innerHTML=h;bind();
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.modo=b.dataset.m;lancar()});
   document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{S.ciclo=+b.dataset.c;lancar()});
+  document.querySelectorAll("[data-clr]").forEach(b=>b.onclick=()=>limpar(b.dataset.clr));
   $("#sv").onclick=async()=>{
     const rows=EQ.map(eq=>{const o=sem?{ano:S.ano,mes:S.mes,ciclo:S.ciclo,equipe:eq,por:S.user}:{ano:S.ano,mes:S.mes,equipe:eq,por:S.user};let any=false;
       campos.forEach(([f])=>{const v=document.querySelector(`[data-e="${eq}"][data-f="${f}"]`).value;o[f]=v===""?null:Math.max(0,Math.round(+v));if(v!=="")any=true});return any?o:null}).filter(Boolean);
     if(!rows.length)return toast("Preencha pelo menos um número");
     try{await save(sem?"l":"m",rows,sem?["ano","mes","ciclo","equipe"]:["ano","mes","equipe"]);await load();toast("Salvo!");lancar()}catch(e){toast("Erro ao salvar: "+(e.message||e))}}}
+async function limpar(eq){
+  const sem=S.modo=="sem",todas=eq=="*",per=sem?`ciclo ${S.ciclo} de ${MES[S.mes-1]}/${S.ano}`:`fechamento de ${MES[S.mes-1]}/${S.ano}`;
+  if(!confirm(`Limpar os dados de ${todas?"TODAS as equipes":nm(eq)} — ${per}?\n\nIsso não pode ser desfeito.`))return;
+  const keys=sem?["ano","mes","ciclo","equipe"]:["ano","mes","equipe"],docs=(todas?EQ:[eq]).map(e=>sem?{ano:S.ano,mes:S.mes,ciclo:S.ciclo,equipe:e}:{ano:S.ano,mes:S.mes,equipe:e});
+  try{await del(sem?"l":"m",docs,keys);await load();toast("Dados limpos");lancar()}catch(e){toast("Erro ao limpar: "+(e.message||e))}}
 function relat(){
   const R={sem:"Semanal",mes:"Mensal",ano:"Anual"};
   let h=`<div class="seg" style="margin-bottom:10px">${Object.entries(R).map(([k,v])=>`<button data-r="${k}" class="${S.rep==k?"on":""}">${v}</button>`).join("")}</div>`;
@@ -121,21 +143,22 @@ function relat(){
   document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{S.rep=b.dataset.r;relat()});
   const rep=$("#rep");rep.innerHTML=S.rep=="sem"?rSem():S.rep=="mes"?rMes():rAno();
   const z=Math.min(1,(rep.clientWidth||360)/1000);rep.style.zoom=z;
-  $("#dl").onclick=()=>exp(false);$("#sh").onclick=()=>exp(true)}
-const head=(t,s)=>`<div class="rh"><img src="logo.jpg"><div><h2>EQUIPE ROCHA · FRONT LINE</h2><p><b>${t}</b> — ${s}</p></div></div>`;
+  $("#dl").onclick=()=>exp(false,$("#rep .r"),nomeRel());$("#sh").onclick=()=>exp(true,$("#rep .r"),nomeRel())}
+const nomeRel=()=>`rocha-${S.rep}-${S.ano}${S.rep=="ano"?"":"-"+String(S.mes).padStart(2,"0")}${S.rep=="sem"?"-c"+S.ciclo:""}.jpg`;
+const head=(t,s)=>`<div class="rh"><img src="logo.jpg"><div><h2>EQUIPE ROCHA</h2><p><b>${t}</b> — ${s}</p></div></div>`;
 const foot=()=>`<div class="rf"><span>Gerado em ${new Date().toLocaleDateString("pt-BR")}</span><span>Membresia = FM×${W.fm} + Arena×${W.arena} + Família×${W.fam}</span></div></div>`;
 function rSem(){
   const rs=EQ.map(eq=>({eq,r:S.rows.find(r=>r.mes==S.mes&&r.ciclo==S.ciclo&&r.equipe==eq)}));
   if(!rs.some(x=>x.r))return `<div class="msg">Nenhum lançamento no ciclo ${S.ciclo} de ${MES[S.mes-1]}. Preencha na aba Lançar.</div>`;
   const top=Math.max(...rs.map(x=>x.r?memb(x.r):-1)),T={};FS.forEach(([f])=>T[f]=rs.reduce((a,x)=>a+(x.r?.[f]||0),0));
   return `<div class="r">${head("Relatório Semanal",`Ciclo ${S.ciclo} · ${MES[S.mes-1]}/${S.ano}`)}<table><tr><th>Equipe</th>${FS.map(([,l])=>`<th>${l}</th>`).join("")}<th>Membresia</th></tr>
-  ${rs.map(({eq,r})=>`<tr><td>${eq}${r&&memb(r)==top&&top>0?' <span class="star">★</span>':""}</td>${FS.map(([f])=>`<td>${r?.[f]??"–"}</td>`).join("")}<td><b>${r?n1(memb(r)):"–"}</b></td></tr>`).join("")}
+  ${rs.map(({eq,r})=>`<tr><td>${nm(eq)}${r&&memb(r)==top&&top>0?' <span class="star">★</span>':""}</td>${FS.map(([f])=>`<td>${r?.[f]??"–"}</td>`).join("")}<td><b>${r?n1(memb(r)):"–"}</b></td></tr>`).join("")}
   <tr class="t"><td>Total</td>${FS.map(([f])=>`<td>${T[f]}</td>`).join("")}<td>${n1(rs.reduce((a,x)=>a+(x.r?memb(x.r):0),0))}</td></tr></table>${foot()}`}
 function rMes(){
   const D=EQ.map(eq=>({eq,s:st(eq,S.mes)}));if(!D.some(x=>x.s.ciclos||x.s.kg||x.s.con||x.s.bat||x.s.rev))return `<div class="msg">Nenhum lançamento em ${MES[S.mes-1]}. Preencha na aba Lançar.</div>`;
   const sm=k=>D.reduce((a,x)=>a+x.s[k],0);
   return `<div class="r">${head("Relatório Mensal",`${MES[S.mes-1]}/${S.ano}`)}<table><tr><th>Equipe</th><th>Célula<br>média</th><th>Família<br>média</th><th>PD</th><th>KG do<br>Amor</th><th>Connect<br>Day</th><th>Batismo</th><th>Rev.<br>Vidas</th><th>Memb.<br>média</th><th>FINAL</th></tr>
-  ${D.map(({eq,s})=>`<tr><td>${eq}<small>${s.ciclos} ciclo${s.ciclos==1?"":"s"}</small></td><td>${n1(s.cel)}<br>${bd(s.l[0])}</td><td>${n1(s.fam)}<br>${bd(s.l[1])}</td><td>${s.t.pd}<br>${bd(s.l[2])}</td><td>${s.kg}<br>${bd(s.l[3])}</td><td>${s.con}</td><td>${s.bat}</td><td>${s.rev}</td><td><b>${n1(s.mem)}</b></td><td>${bd(s.fin)}</td></tr>`).join("")}
+  ${D.map(({eq,s})=>`<tr><td>${nm(eq)}<small>${s.ciclos} ciclo${s.ciclos==1?"":"s"}</small></td><td>${n1(s.cel)}<br>${bd(s.l[0])}</td><td>${n1(s.fam)}<br>${bd(s.l[1])}</td><td>${s.t.pd}<br>${bd(s.l[2])}</td><td>${s.kg}<br>${bd(s.l[3])}</td><td>${s.con}</td><td>${s.bat}</td><td>${s.rev}</td><td><b>${n1(s.mem)}</b></td><td>${bd(s.fin)}</td></tr>`).join("")}
   <tr class="t"><td>Total</td><td></td><td></td><td>${D.reduce((a,x)=>a+x.s.t.pd,0)}</td><td>${sm("kg")}</td><td>${sm("con")}</td><td>${sm("bat")}</td><td>${sm("rev")}</td><td>${n1(D.reduce((a,x)=>a+(x.s.mem||0),0))}</td><td></td></tr></table>
   <div class="leg">FINAL = menor nível entre Célula, Família, PD e KG do Amor. Metas SHARK: Célula ${MT.SHARK.cel} · Família ${MT.SHARK.fam} · PD ${MT.SHARK.pd} · KG ${MT.SHARK.kg}</div>${foot()}`}
 function rAno(){
@@ -144,20 +167,44 @@ function rAno(){
   if(!D.some(x=>x.pd||x.kg||x.mem!=null))return `<div class="msg">Nenhum lançamento em ${S.ano}.</div>`;
   const top=Math.max(...D.map(x=>x.pd));
   return `<div class="r">${head("Relatório Anual",String(S.ano))}<table><tr><th>Equipe</th><th>PD<br>no ano</th><th>KG do<br>Amor</th><th>Connect<br>Day</th><th>Batismo</th><th>Rev.<br>Vidas</th><th>Memb.<br>média</th><th>Meses<br>SHARK</th></tr>
-  ${D.map(x=>`<tr><td>${x.eq}${x.pd==top&&top>0?' <span class="star">★</span>':""}</td><td><b>${x.pd}</b></td><td>${x.kg}</td><td>${x.con}</td><td>${x.bat}</td><td>${x.rev}</td><td>${n1(x.mem)}</td><td>${x.sh}</td></tr>`).join("")}
+  ${D.map(x=>`<tr><td>${nm(x.eq)}${x.pd==top&&top>0?' <span class="star">★</span>':""}</td><td><b>${x.pd}</b></td><td>${x.kg}</td><td>${x.con}</td><td>${x.bat}</td><td>${x.rev}</td><td>${n1(x.mem)}</td><td>${x.sh}</td></tr>`).join("")}
   <tr class="t"><td>Total</td>${["pd","kg","con","bat","rev"].map(k=>`<td>${D.reduce((a,x)=>a+x[k],0)}</td>`).join("")}<td>${n1(D.reduce((a,x)=>a+(x.mem||0),0))}</td><td>${D.reduce((a,x)=>a+x.sh,0)}</td></tr></table>
-  <table style="margin-top:22px;font-size:16px"><tr><th>Membresia/mês</th>${MES.map(m=>`<th>${m.slice(0,3)}</th>`).join("")}</tr>${D.map(x=>`<tr><td>${x.eq}</td>${x.ms.map(s=>`<td>${n1(s.mem)}</td>`).join("")}</tr>`).join("")}</table>${foot()}`}
-async function exp(share){
-  const el=$("#rep .r");if(!el)return toast("Não há relatório para exportar");
-  toast("Gerando imagem…");const box=document.createElement("div");box.style.cssText="position:fixed;left:-9999px;top:0;width:1000px";const c=el.cloneNode(true);box.append(c);document.body.append(box);
+  <table style="margin-top:22px;font-size:16px"><tr><th>Membresia/mês</th>${MES.map(m=>`<th>${m.slice(0,3)}</th>`).join("")}</tr>${D.map(x=>`<tr><td>${nm(x.eq)}</td>${x.ms.map(s=>`<td>${n1(s.mem)}</td>`).join("")}</tr>`).join("")}</table>${foot()}`}
+async function exp(share,el,nome){
+  if(!el)return toast("Não há nada para exportar");
+  toast("Gerando imagem…");const box=document.createElement("div");box.style.cssText="position:fixed;left:-9999px;top:0;width:1000px";const c=el.cloneNode(true);c.style.zoom=1;box.append(c);document.body.append(box);
   try{const cv=await html2canvas(c,{scale:2,backgroundColor:"#131D26",useCORS:true});
-    cv.toBlob(async b=>{const nome=`rocha-${S.rep}-${S.ano}${S.rep=="ano"?"":"-"+String(S.mes).padStart(2,"0")}${S.rep=="sem"?"-c"+S.ciclo:""}.jpg`,f=new File([b],nome,{type:"image/jpeg"});
+    cv.toBlob(async b=>{const f=new File([b],nome,{type:"image/jpeg"});
       if(share&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}
       else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nome;a.click();if(share)toast("Imagem baixada – anexe no WhatsApp")}},"image/jpeg",.92)
   }catch(e){toast("Erro ao gerar imagem")}finally{box.remove()}}
+// ---------- escala da célula ----------
+const MOM=[["abertura","Abertura"],["quebra","Quebra Gelo"],["louvor","Louvor"],["palavra","Palavra e Apelo"],["kg","Kg do Amor"],["parceiro","Parceiro de Deus"],["cadeira","Cadeira Vazia"],["caixinha","Caixinha dos Milagres"],["avisos","Avisos"],["oracao","Oração e Benção Final"],["lanche","Lanche"]];
+const isoHoje=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dataBR=iso=>{if(!iso)return"—";const[y,m,d]=iso.split("-").map(Number),t=new Date(y,m-1,d).toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1)};
+function minhaEq(){const L=Object.fromEntries(Object.entries(CF.lideres||{}).map(([k,v])=>[k.toLowerCase(),v]));const e=L[String(S.user||"").toLowerCase()];return EQ.includes(e)?e:null}
+function escHtml(eq,data,v){
+  return `<div class="r">${head("Escala da Célula","Equipe "+nm(eq))}<table class="es"><tr class="dt"><td>Data</td><td>${esc(dataBR(data))}</td></tr>
+  ${MOM.map(([k,l])=>`<tr><td>${l}</td>${v[k]?`<td>${esc(v[k])}</td>`:'<td class="mu">—</td>'}</tr>`).join("")}</table>
+  <div class="rf"><span>Gerado em ${new Date().toLocaleDateString("pt-BR")}</span><span></span></div></div>`}
+async function escala(){
+  const meu=minhaEq(),lista=meu?[meu]:EQ;if(!lista.includes(S.eEq))S.eEq=lista[0];if(!S.eData)S.eData=isoHoje();
+  $("#m").innerHTML='<div class="msg">Carregando…</div>';let ex={};
+  try{ex=await getEsc(S.eEq,S.eData)||{}}catch(e){toast("Erro ao carregar: "+(e.message||e))}
+  $("#m").innerHTML=`<div class="bar"><select id="eeq" ${meu?"disabled":""}>${opts(lista.map(e=>[e,nm(e)]),S.eEq)}</select><input type="date" id="edt" value="${S.eData}"></div>
+  <div class="team"><div class="th"><h3>Escala da Célula</h3></div>${MOM.map(([k,l])=>`<label class="fl">${l}<input type="text" data-k="${k}" placeholder="Quem será o responsável" value="${esc(ex[k]||"")}"></label>`).join("")}</div>
+  <button class="btn" id="esv">Salvar escala</button>
+  <div class="row"><button class="btn alt" id="edl">Baixar JPEG</button><button class="btn alt" id="esh">Enviar no WhatsApp</button></div>`;
+  $("#eeq").onchange=e=>{S.eEq=e.target.value;escala()};
+  $("#edt").onchange=e=>{S.eData=e.target.value||isoHoje();escala()};
+  const vals=()=>{const v={};document.querySelectorAll("[data-k]").forEach(i=>v[i.dataset.k]=i.value.trim());return v};
+  const salvar=async()=>{try{await save("e",[{equipe:S.eEq,data:S.eData,...vals(),por:S.user}],["equipe","data"]);return true}catch(e){toast("Erro ao salvar: "+(e.message||e));return false}};
+  $("#esv").onclick=async()=>{if(await salvar())toast("Escala salva!")};
+  const gerar=async share=>{await salvar();const t=document.createElement("div");t.innerHTML=escHtml(S.eEq,S.eData,vals());exp(share,t.firstElementChild,`escala-${S.eEq}-${S.eData}.jpg`)};
+  $("#edl").onclick=()=>gerar(false);$("#esh").onclick=()=>gerar(true)}
 // ---------- login e início ----------
 function login(msg=""){
-  $("#app").innerHTML=`<div class="login"><img src="logo.jpg" alt="Rocha"><h2 style="margin:14px 0;color:var(--sand)">Front Line</h2><input id="em" type="email" placeholder="E-mail" autocomplete="username"><input id="pw" type="password" placeholder="Senha" autocomplete="current-password"><button class="btn" id="go" style="margin-top:8px">Entrar</button><p style="color:#e9a">${msg}</p></div>`;
+  $("#app").innerHTML=`<div class="login"><img src="logo.jpg" alt="Rocha"><div style="height:14px"></div><input id="em" type="email" placeholder="E-mail" autocomplete="username"><input id="pw" type="password" placeholder="Senha" autocomplete="current-password"><button class="btn" id="go" style="margin-top:8px">Entrar</button><p style="color:#e9a">${msg}</p></div>`;
   $("#go").onclick=async()=>{try{await au.signInWithEmailAndPassword($("#em").value.trim(),$("#pw").value)}catch(e){login("E-mail ou senha incorretos.")}}}
 async function start(sess){
   if(!sess)return login();S.user=sess.user.email;
