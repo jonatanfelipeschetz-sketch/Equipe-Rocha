@@ -25,7 +25,7 @@ window.CFG = {
     "thaismoraes2507@gmail.com":   "frontline",
     "arceno.gui@gmail.com":        "emet",
     "amaralpaula221@gmail.com":    "zoe",
-     "nathalicarceno@gmail.com": "adefinir"
+    "nathalicarceno@gmail.com": "adefinir"
   },
   pesos: { fm: 0.3, arena: 0.5, fam: 1 },
   // metas: cel = Célula (média/ciclo), fam = Culto/Família (média/ciclo), pd = PD (total/mês), kg = KG do Amor (total/mês)
