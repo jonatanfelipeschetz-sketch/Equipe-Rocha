@@ -2,10 +2,10 @@
 // Enquanto apiKey estiver vazio, o site funciona em MODO DEMONSTRAÇÃO (dados só neste aparelho).
 window.CFG = {
   firebase: {
-    apiKey: "",            // ex.: "AIzaSy..."
-    authDomain: "",        // ex.: "rocha-frontline.firebaseapp.com"
-    projectId: "",         // ex.: "rocha-frontline"
-    appId: ""              // ex.: "1:1234567890:web:abc123"
+    apiKey: "AIzaSyBubtxU3smbMgGkP6bbjZ3Y9bLPympnq1I",            // ex.: "AIzaSy..."
+    authDomain: "equipe-rocha.firebaseapp.com",        // ex.: "rocha-frontline.firebaseapp.com"
+    projectId: "equipe-rocha",         // ex.: "rocha-frontline"
+    appId: "1:482420623690:web:cf60bef8161d2b490f19b3"              // ex.: "1:1234567890:web:abc123"
   },
   // Os dados ficam ligados ao "id". Para renomear uma equipe depois (ex.: "A definir"), troque só o "nome".
   equipes: [
