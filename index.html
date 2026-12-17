@@ -37,7 +37,7 @@ select{flex:1;min-width:110px}
 .scroll{overflow:hidden}
 nav button{font-size:13px}
 .bar input[type=date]{flex:1;min-width:140px}
-.th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.th h3{margin:0!important}
+.th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.th h3{margin:0!important}.tn{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;min-width:0}.tn small{color:var(--mut)}
 .clr{background:none;border:1px solid #a55;color:#e9a;border-radius:8px;padding:6px 10px;font-size:12px;min-height:34px;white-space:nowrap}
 .btn.dng{background:none;border:1px solid #a55;color:#e9a;margin-top:6px}
 .fl{display:block;font-size:12px;color:var(--mut);margin-bottom:10px}.fl input{width:100%;margin-top:3px;font-size:16px}
@@ -71,6 +71,8 @@ if(!demo)firebase.initializeApp(CF.firebase);
 const db=demo?null:firebase.firestore(),au=demo?null:firebase.auth();
 let S={ano:Math.max(A0,hoje.getFullYear()),mes:hoje.getFullYear()<A0?1:hoje.getMonth()+1,ciclo:1,rows:[],men:[],aba:"lan",modo:"sem",rep:"sem",user:"demo"};
 let ROLE={admin:true,eq:null};
+const LIDERES_PADRAO={frontline:"Ob Lucas e Ob Thais",emet:"João",zoe:"Ana Paula e Ana Claudia",adefinir:"Nathali"};
+const lid=id=>{const e=(CF.equipes||[]).find(x=>x.id==id)||{},t=(e.lider!=null?e.lider:LIDERES_PADRAO[id])||"";return t?`${/ e |, /.test(t)?"Líderes":"Líder"} ${t}`:""};
 const EQV=()=>ROLE.admin?EQ:[ROLE.eq];
 function papel(email){
   const e=String(email||"").toLowerCase(),ad=(CF.admins||[]).map(x=>x.toLowerCase());
@@ -124,7 +126,7 @@ function lancar(){
   if(sem)h+=`<div class="chips" style="margin-bottom:14px">${[1,2,3,4,5].map(c=>`<button data-c="${c}" class="${c==S.ciclo?"on":""} ${has(c)?"has":""}">Ciclo ${c}</button>`).join("")}</div>`;
   const campos=sem?FS:MS;
   h+=EQV().map(eq=>{const ex=(sem?S.rows.find(r=>r.mes==S.mes&&r.ciclo==S.ciclo&&r.equipe==eq):S.men.find(r=>r.mes==S.mes&&r.equipe==eq))||{};
-    return `<div class="team"><div class="th"><h3>${nm(eq)}</h3><button class="clr" data-clr="${eq}">Limpar dados</button></div><div class="grid">${campos.map(([f,l])=>`<div><label>${l}</label><input type="number" inputmode="numeric" min="0" placeholder="–" data-e="${eq}" data-f="${f}" value="${ex[f]??""}"></div>`).join("")}</div></div>`}).join("");
+    return `<div class="team"><div class="th"><div class="tn"><h3>${nm(eq)}</h3>${lid(eq)?`<small>– ${lid(eq)}</small>`:""}</div><button class="clr" data-clr="${eq}">Limpar dados</button></div><div class="grid">${campos.map(([f,l])=>`<div><label>${l}</label><input type="number" inputmode="numeric" min="0" placeholder="–" data-e="${eq}" data-f="${f}" value="${ex[f]??""}"></div>`).join("")}</div></div>`}).join("");
   if(ROLE.admin)h+=`<button class="btn dng" data-clr="*">Limpar ${sem?"ciclo "+S.ciclo:"fechamento"} (todas as células)</button>`;
   h+=`<div class="save"><button class="btn" id="sv">Salvar ${sem?"ciclo "+S.ciclo:"fechamento"} de ${MES[S.mes-1]}</button></div>`;
   $("#m").innerHTML=h;bind();
