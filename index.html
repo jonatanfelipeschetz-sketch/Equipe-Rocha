@@ -64,12 +64,17 @@ nav button{font-size:13px}
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),CF=window.CFG,EQ=CF.equipes.map(e=>e.id),NOME=Object.fromEntries(CF.equipes.map(e=>[e.id,e.nome])),nm=id=>NOME[id]||id,A0=(CF.inicio&&CF.inicio.ano)||2027,W=CF.pesos,MT=CF.metas;
+// Períodos liberados ANTES do início oficial (config.js: inicio). Dezembro/2026: só os ciclos 3, 4 e 5.
+const ABERTOS=[{ano:2026,mes:12,ciclos:[3,4,5]}];
+const mesesDe=a=>a<A0?ABERTOS.filter(x=>x.ano==a).map(x=>x.mes):[1,2,3,4,5,6,7,8,9,10,11,12];
+const cicDe=(a,m)=>{const p=ABERTOS.find(x=>x.ano==a&&x.mes==m);return p?p.ciclos:[1,2,3,4,5]};
 const MES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"],NM=["-","BETA","ELITE","SHARK"];
 const FS=[["fm","Fé e Milagres"],["celula","Célula"],["arena","Arena"],["familia","Família"],["pd","PD"]],MS=[["kg","KG do Amor"],["connect","Connect Day"],["batismo","Batismo"],["revisao","Revisão de Vidas"]];
 const hoje=new Date(),demo=!(CF.firebase&&CF.firebase.apiKey);
 if(!demo)firebase.initializeApp(CF.firebase);
 const db=demo?null:firebase.firestore(),au=demo?null:firebase.auth();
-let S={ano:Math.max(A0,hoje.getFullYear()),mes:hoje.getFullYear()<A0?1:hoje.getMonth()+1,ciclo:1,rows:[],men:[],aba:"lan",modo:"sem",rep:"sem",user:"demo"};
+const P0=hoje.getFullYear()<A0&&ABERTOS.length?ABERTOS[0]:null;
+let S={ano:P0?P0.ano:Math.max(A0,hoje.getFullYear()),mes:P0?P0.mes:hoje.getFullYear()<A0?1:hoje.getMonth()+1,ciclo:P0?P0.ciclos[0]:1,rows:[],men:[],aba:"lan",modo:"sem",rep:"sem",user:"demo"};
 let ROLE={admin:true,eq:null};
 const LIDERES_PADRAO={frontline:"Ob Lucas e Ob Thais",emet:"João",zoe:"Ana Paula e Ana Claudia",adefinir:"Nathali"};
 const lid=id=>{const e=(CF.equipes||[]).find(x=>x.id==id)||{},t=(e.lider!=null?e.lider:LIDERES_PADRAO[id])||"";return t?`${/ e |, /.test(t)?"Líderes":"Líder"} ${t}`:""};
@@ -114,16 +119,17 @@ function shell(){
   document.querySelectorAll("nav button").forEach(b=>{b.classList.toggle("on",b.dataset.a==S.aba);b.onclick=()=>{S.aba=b.dataset.a;shell();draw()}});
   if(!demo)$("#sair").onclick=()=>au.signOut()}
 const opts=(a,sel)=>a.map(([v,t])=>`<option value="${v}" ${v==sel?"selected":""}>${t}</option>`).join("");
-const anos=()=>{const a=[];for(let y=A0;y<=Math.max(A0+1,hoje.getFullYear()+1,S.ano);y++)a.push([y,y]);return a};
-function bar(extra=""){return `<div class="bar"><select id="mes">${opts(MES.map((m,i)=>[i+1,m]),S.mes)}</select><select id="ano">${opts(anos(),S.ano)}</select>${extra}</div>`}
+const anos=()=>{const a=[];for(let y=Math.min(A0,...ABERTOS.map(x=>x.ano));y<=Math.max(A0+1,hoje.getFullYear()+1,S.ano);y++)a.push([y,y]);return a};
+function bar(extra=""){return `<div class="bar"><select id="mes">${opts(MES.map((m,i)=>[i+1,m]).filter(([n])=>mesesDe(S.ano).includes(n)),S.mes)}</select><select id="ano">${opts(anos(),S.ano)}</select>${extra}</div>`}
+const ajusta=()=>{const ms=mesesDe(S.ano);if(!ms.includes(S.mes))S.mes=ms[0];const cs=cicDe(S.ano,S.mes);if(!cs.includes(S.ciclo))S.ciclo=cs[0]};
 function bind(){
-  $("#mes").onchange=e=>{S.mes=+e.target.value;draw()};
-  $("#ano").onchange=async e=>{S.ano=+e.target.value;await load();shell();draw()}}
+  $("#mes").onchange=e=>{S.mes=+e.target.value;ajusta();draw()};
+  $("#ano").onchange=async e=>{S.ano=+e.target.value;ajusta();await load();shell();draw()}}
 function draw(){S.aba=="lan"?lancar():S.aba=="rel"?relat():escala()}
 function lancar(){
   const sem=S.modo=="sem",has=c=>S.rows.some(r=>r.mes==S.mes&&r.ciclo==c);
   let h=bar()+`<div class="seg" style="margin-bottom:10px"><button data-m="sem" class="${sem?"on":""}">Semanal (ciclo)</button><button data-m="men" class="${sem?"":"on"}">Fechamento do mês</button></div>`;
-  if(sem)h+=`<div class="chips" style="margin-bottom:14px">${[1,2,3,4,5].map(c=>`<button data-c="${c}" class="${c==S.ciclo?"on":""} ${has(c)?"has":""}">Ciclo ${c}</button>`).join("")}</div>`;
+  if(sem)h+=`<div class="chips" style="margin-bottom:14px">${cicDe(S.ano,S.mes).map(c=>`<button data-c="${c}" class="${c==S.ciclo?"on":""} ${has(c)?"has":""}">Ciclo ${c}</button>`).join("")}</div>`;
   const campos=sem?FS:MS;
   h+=EQV().map(eq=>{const ex=(sem?S.rows.find(r=>r.mes==S.mes&&r.ciclo==S.ciclo&&r.equipe==eq):S.men.find(r=>r.mes==S.mes&&r.equipe==eq))||{};
     return `<div class="team"><div class="th"><div class="tn"><h3>${nm(eq)}</h3>${lid(eq)?`<small>– ${lid(eq)}</small>`:""}</div><button class="clr" data-clr="${eq}">Limpar dados</button></div><div class="grid">${campos.map(([f,l])=>`<div><label>${l}</label><input type="number" inputmode="numeric" min="0" placeholder="–" data-e="${eq}" data-f="${f}" value="${ex[f]??""}"></div>`).join("")}</div></div>`}).join("");
@@ -146,10 +152,10 @@ async function limpar(eq){
 function relat(){
   const R={sem:"Semanal",mes:"Mensal",ano:"Anual"};
   let h=`<div class="seg" style="margin-bottom:10px">${Object.entries(R).map(([k,v])=>`<button data-r="${k}" class="${S.rep==k?"on":""}">${v}</button>`).join("")}</div>`;
-  h+=S.rep=="ano"?`<div class="bar"><select id="ano">${opts(anos(),S.ano)}</select></div>`:bar(S.rep=="sem"?`<select id="cic">${opts([1,2,3,4,5].map(c=>[c,"Ciclo "+c]),S.ciclo)}</select>`:"");
+  h+=S.rep=="ano"?`<div class="bar"><select id="ano">${opts(anos(),S.ano)}</select></div>`:bar(S.rep=="sem"?`<select id="cic">${opts(cicDe(S.ano,S.mes).map(c=>[c,"Ciclo "+c]),S.ciclo)}</select>`:"");
   h+=`<div class="scroll" id="rep"></div><div class="row"><button class="btn alt" id="dl">Baixar JPEG</button><button class="btn" id="sh">Enviar no WhatsApp</button></div>`;
   $("#m").innerHTML=h;
-  if(S.rep=="ano")$("#ano").onchange=async e=>{S.ano=+e.target.value;await load();shell();draw()};else bind();
+  if(S.rep=="ano")$("#ano").onchange=async e=>{S.ano=+e.target.value;ajusta();await load();shell();draw()};else bind();
   if($("#cic"))$("#cic").onchange=e=>{S.ciclo=+e.target.value;relat()};
   document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{S.rep=b.dataset.r;relat()});
   const rep=$("#rep");rep.innerHTML=S.rep=="sem"?rSem():S.rep=="mes"?rMes():rAno();
