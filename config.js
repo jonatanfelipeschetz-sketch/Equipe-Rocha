@@ -19,7 +19,7 @@ window.CFG = {
   // Administrador geral: acesso a tudo (todas as equipes e Relatórios).
   admins: [
   "jonatan.felipeschetz@gmail.com", "jonatan.felipeschetz@icloud.com",
-  "lucas.spectrys@hotmail.com", "thaismoraes2507@gmail.com"
+  "lucas_spectrys@hotmail.com", "thaismoraes2507@gmail.com"
 ],
   // Líderes: cada e-mail acessa SÓ a equipe indicada, nas abas Lançar e Escala da Célula (sem Relatórios).
   // Atenção: as mesmas regras precisam estar em firestore.rules (é lá que o acesso é realmente protegido).
