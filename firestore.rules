@@ -13,7 +13,7 @@ service cloud.firestore {
     // Líderes: cada e-mail -> id da equipe (os mesmos ids do config.js).
     function eqLider() {
       return request.auth == null ? "" : {
-        "lucas.spectrys@hotmail.com": "frontline",
+        "lucas_spectrys@hotmail.com": "frontline",
         "thaismoraes2507@gmail.com":  "frontline",
         "arceno.gui@gmail.com":       "emet",
         "amaralpaula221@gmail.com":   "zoe",
