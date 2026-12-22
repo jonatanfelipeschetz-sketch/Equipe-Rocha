@@ -77,6 +77,10 @@ nav.sn{position:static}.top a{display:contents}
 .qr{width:min(280px,80%);background:#fff;padding:10px;border-radius:14px;margin-top:8px}
 .wa{display:block;text-align:center;text-decoration:none;background:#25D366;color:#073b17;font-weight:800;border-radius:12px;padding:13px;margin-top:10px}
 .ci p{margin:6px 0}.ci small{color:var(--mut)}.ci a{color:var(--sand)}.fl select{width:100%;margin-top:3px}
+.clr.ok{color:var(--sand);border-color:var(--brown)}.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.ag .ad{display:flex;align-items:center;gap:22px;padding:14px 4px;border-bottom:1px solid var(--line)}.ag .dn{flex:none;width:90px;text-align:center}
+.ag .dn b{display:block;font:44px "Arial Black",Impact,sans-serif;color:var(--sand);line-height:1}.ag .dn span{font-size:16px;color:var(--mut);text-transform:uppercase}
+.ag .ev{font-size:25px;margin:6px 0}.ag .ev small{display:block;color:var(--mut);font-size:19px;margin-top:2px}.ag .ev.mu{color:var(--mut);font-size:19px}
 </style></head><body>
 <div id="app"></div>
 <script src="config.js"></script>
@@ -233,20 +237,20 @@ async function oracao(){
   $("#m").innerHTML=`<div class="team"><h3>Alvos de oração</h3>${ALVOS.map((t,i)=>`<div class="al"><b>${i+1}</b><span>${esc(t)}</span></div>`).join("")}</div>
   <div class="row"><button class="btn alt" id="dl">Baixar JPEG</button><button class="btn" id="sh">Enviar no WhatsApp</button></div>
   <div class="team"><h3>Mensagem que acompanha a imagem</h3><div style="white-space:pre-wrap;font-size:14px;color:var(--mut);margin-bottom:10px">${esc(MSG_ORACAO)}</div><button class="btn alt" id="cp">Copiar mensagem</button></div>
-  ${ROLE?`<div class="team"><h3>Pedidos de oração</h3><label class="fl">Seu nome (opcional)<input id="pn" maxlength="60" placeholder="Pode deixar em branco"></label>
-  <label class="fl">Pedido de oração<textarea id="pt" maxlength="600" placeholder="Escreva aqui o seu pedido"></textarea></label><button class="btn" id="pp">Publicar pedido</button></div>
-  <div class="team"><h3>Histórico de pedidos</h3><div id="hist" style="color:var(--mut)">Carregando…</div></div>`:'<div class="msg">Líderes: entre na Área do Líder para publicar e ver os pedidos de oração.</div>'}`;
+  <div class="team"><h3>Pedidos de oração</h3><p style="color:var(--mut);margin:0 0 10px">Escreva seu pedido. Só os líderes conseguem ler.</p><label class="fl">Seu nome (opcional)<input id="pn" maxlength="60" placeholder="Pode deixar em branco"></label>
+  <label class="fl">Pedido de oração<textarea id="pt" maxlength="600" placeholder="Escreva aqui o seu pedido"></textarea></label><button class="btn" id="pp">Enviar pedido</button></div>
+  ${ROLE?`<div class="team"><h3>Histórico de pedidos</h3><div id="hist" style="color:var(--mut)">Carregando…</div></div>`:""}`;
   const card=()=>{const t=document.createElement("div");t.innerHTML=cardOr();return t.firstChild};
   $("#dl").onclick=()=>exp(false,card(),"relogio-de-oracao.jpg");
   $("#sh").onclick=()=>exp(true,card(),"relogio-de-oracao.jpg",MSG_ORACAO);
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(MSG_ORACAO);toast("Mensagem copiada!")}catch(e){toast("Não consegui copiar – selecione o texto e copie")}};
   const hist=async()=>{
     let l=[];try{l=await pedList()}catch(e){$("#hist").textContent="Erro ao carregar: "+(e.message||e);return}
-    $("#hist").innerHTML=l.length?l.map(x=>`<div class="pd"><span class="pn">${esc(x.nome||"Anônimo")}</span><span class="pm">${dt(x.ts)}</span><p style="color:var(--txt)">${esc(x.texto)}</p>${ROLE.admin?`<button class="clr" data-pd="${esc(x.id)}">Apagar</button>`:""}</div>`).join(""):"Ainda não há pedidos. Seja o primeiro!";
+    $("#hist").innerHTML=l.length?l.map(x=>`<div class="pd"><span class="pn">${esc(x.nome||"Anônimo")}</span><span class="pm">${dt(x.ts)}</span><p style="color:var(--txt)">${esc(x.texto)}</p>${ROLE?`<button class="clr" data-pd="${esc(x.id)}">Apagar</button>`:""}</div>`).join(""):"Ainda não há pedidos. Seja o primeiro!";
     document.querySelectorAll("[data-pd]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar este pedido de oração?"))return;try{await pedDel(b.dataset.pd);hist()}catch(e){toast("Erro ao apagar: "+(e.message||e))}})};
-  if(ROLE)$("#pp").onclick=async()=>{
+  $("#pp").onclick=async()=>{
     const texto=$("#pt").value.trim();if(!texto)return toast("Escreva o pedido de oração");
-    try{await pedAdd({nome:$("#pn").value.trim(),texto,ts:Date.now(),por:S.user});$("#pt").value="";$("#pn").value="";toast("Pedido publicado");hist()}catch(e){toast("Erro ao publicar: "+(e.message||e))}};
+    try{await pedAdd({nome:$("#pn").value.trim(),texto,ts:Date.now(),por:ROLE?S.user:""});$("#pt").value="";$("#pn").value="";toast("Pedido enviado");if(ROLE)hist()}catch(e){toast("Erro ao publicar: "+(e.message||e))}};
   if(ROLE)hist()}
 // ---------- escala da célula ----------
 const MOM=[["abertura","Abertura"],["quebra","Quebra Gelo"],["louvor","Louvor"],["palavra","Palavra e Apelo"],["kg","Kg do Amor"],["parceiro","Parceiro de Deus"],["cadeira","Cadeira Vazia"],["caixinha","Caixinha dos Milagres"],["avisos","Avisos"],["oracao","Oração e Benção Final"],["lanche","Lanche"]];
@@ -298,30 +302,61 @@ function route(){
   {const n=$("#nav"),a=n.querySelector(".on");n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2}
   ({agenda,celulas,parceiro,oracao,aniv,area})[t]()}
 // agenda
-const cal={a:hoje.getFullYear(),m:hoje.getMonth(),sel:null,ed:null,k:null,ev:[]};
+const cal={a:hoje.getFullYear(),m:hoje.getMonth(),sel:null,ed:null,k:null,ev:[],tp:"mes"};
+const dISO=d=>`${d.getFullYear()}-${z2(d.getMonth()+1)}-${z2(d.getDate())}`,dm=d=>d.slice(8)+"/"+d.slice(5,7),fimE=e=>e.dataFim||e.data,cobre=(e,d)=>e.data<=d&&fimE(e)>=d;
+async function agRange(ini,fim){const d=new Date(ini+"T12:00:00");d.setDate(d.getDate()-62);return (await gGet("agenda",[["data",">=",dISO(d)],["data","<=",fim]])).filter(e=>fimE(e)>=ini)}
+function quando(e){const a=hhmm(e.hora||""),b=hhmm(e.horaFim||"");
+  if(e.dataFim&&e.dataFim!=e.data)return `${dm(e.data)}${a?" "+a:""} → ${dm(e.dataFim)}${b?" "+b:""}`;
+  return a?(b?`${a} às ${b}`:a):"Horário a definir"}
+function evRange(e){const df=fimE(e),d8=d=>d.replace(/-/g,""),t6=t=>t.replace(":","")+"00",fmt=n=>n.getFullYear()+z2(n.getMonth()+1)+z2(n.getDate());
+  if(!e.hora){const n=new Date(df+"T12:00:00");n.setDate(n.getDate()+1);return{day:1,s:d8(e.data),e:fmt(n)}}
+  const s=d8(e.data)+"T"+t6(e.hora);let en;
+  if(e.horaFim||e.dataFim)en=d8(df)+"T"+t6(e.horaFim||e.hora);
+  else{const n=new Date(e.data+"T"+e.hora+":00");n.setHours(n.getHours()+1);en=fmt(n)+"T"+z2(n.getHours())+z2(n.getMinutes())+"00"}
+  return{s,e:en}}
+const gUrl=e=>{const r=evRange(e);return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.titulo)}&dates=${r.s}/${r.e}&location=${encodeURIComponent(e.local||"")}&ctz=America/Sao_Paulo`};
+function icsDl(e){const r=evRange(e),x=t=>String(t||"").replace(/([,;\\])/g,"\\$1"),k=r.day?";VALUE=DATE":"",
+  l=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Equipe Rocha//PT","BEGIN:VEVENT","UID:"+(e.id||uid())+"@equiperocha","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"SUMMARY:"+x(e.titulo),"LOCATION:"+x(e.local),`DTSTART${k}:${r.s}`,`DTEND${k}:${r.e}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([l],{type:"text/calendar"}));a.download="evento.ics";document.body.append(a);a.click();a.remove()}
+const DSA=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"],gerado=()=>`<div class="rf"><span>Gerado em ${new Date().toLocaleDateString("pt-BR")}</span><span></span></div></div>`;
+const agCard=(t,s,dias)=>`<div class="r ag">${head(t,s)}${dias.map(([d,ev])=>`<div class="ad"><div class="dn"><b>${d.slice(8)}</b><span>${DSA[new Date(d+"T12:00:00").getDay()].slice(0,3)}</span></div><div>${ev.length?ev.map(e=>`<div class="ev"><b>${esc(e.titulo)}</b><small>${quando(e)}${e.local?" · "+esc(e.local):""}</small></div>`).join(""):'<div class="ev mu">Sem eventos</div>'}</div></div>`).join("")}${gerado()}`;
 async function agenda(){
-  const pre=`${cal.a}-${z2(cal.m+1)}-`,k=pre;
-  if(cal.k!=k){$("#m").innerHTML=LOAD;try{cal.ev=await gGet("agenda",[["data",">=",pre+"01"],["data","<=",pre+"31"]]);cal.k=k}catch(e){return toast("Erro ao carregar: "+(e.message||e))}}
-  cal.ev.sort((x,y)=>(x.data+x.hora).localeCompare(y.data+y.hora));
-  const nd=new Date(cal.a,cal.m+1,0).getDate(),p0=new Date(cal.a,cal.m,1).getDay(),hj=isoHoje();
+  const pre=`${cal.a}-${z2(cal.m+1)}-`,nd=new Date(cal.a,cal.m+1,0).getDate();
+  if(cal.k!=pre){$("#m").innerHTML=LOAD;try{cal.ev=await agRange(pre+"01",pre+z2(nd));cal.k=pre}catch(e){return toast("Erro ao carregar: "+(e.message||e))}}
+  cal.ev.sort((x,y)=>(x.data+(x.hora||"")).localeCompare(y.data+(y.hora||"")));
+  const p0=new Date(cal.a,cal.m,1).getDay(),hj=isoHoje();
   if(!cal.sel||!cal.sel.startsWith(pre))cal.sel=hj.startsWith(pre)?hj:pre+"01";
-  const has=d=>cal.ev.some(e=>e.data==d),item=e=>`<div class="pd"><span class="pn">${esc(e.titulo)}</span><span class="pm">${e.data.slice(8)}/${e.data.slice(5,7)}</span><p>${e.hora?hhmm(esc(e.hora)):"Horário a definir"}${e.local?" · "+esc(e.local):""}</p>${ROLE?`<button class="clr" data-ed="${e.id}">Editar</button> <button class="clr" data-dl="${e.id}">Apagar</button>`:""}</div>`;
-  const dia=cal.ev.filter(e=>e.data==cal.sel),ed=cal.ev.find(e=>e.id==cal.ed)||{};
+  const has=d=>cal.ev.some(e=>cobre(e,d)),item=(e,ac)=>`<div class="pd"><span class="pn">${esc(e.titulo)}</span><p>${quando(e)}${e.local?" · "+esc(e.local):""}</p>${ac?`<button class="clr ok" data-g="${e.id}">Google Agenda</button> <button class="clr ok" data-ic="${e.id}">Agenda do iPhone</button> `:""}${ROLE?`<button class="clr ok" data-ed="${e.id}">Editar</button> <button class="clr" data-dl="${e.id}">Apagar</button>`:""}</div>`;
+  const dia=cal.ev.filter(e=>cobre(e,cal.sel)),ed=cal.ev.find(e=>e.id==cal.ed)||{};
   let c="";for(let i=0;i<p0;i++)c+="<i></i>";
   for(let d=1;d<=nd;d++){const iso=pre+z2(d);c+=`<button data-d="${iso}" class="${iso==cal.sel?"on":""} ${iso==hj?"hj":""} ${has(iso)?"ev":""}">${d}</button>`}
   $("#m").innerHTML=`<div class="team"><div class="cn"><button id="pv">‹</button><b>${MES[cal.m]} ${cal.a}</b><button id="nx">›</button></div><div class="cg">${[..."DSTQQSS"].map(x=>`<span class="dw">${x}</span>`).join("")}${c}</div></div>
-  <div class="team"><h3>${cal.sel.slice(8)}/${cal.sel.slice(5,7)}</h3>${dia.length?dia.map(item).join(""):'<span style="color:var(--mut)">Nenhum evento neste dia.</span>'}</div>
-  <div class="team"><h3>Eventos de ${MES[cal.m]}</h3>${cal.ev.length?cal.ev.map(item).join(""):'<span style="color:var(--mut)">Nenhum evento neste mês.</span>'}</div>
-  ${ROLE?`<div class="team"><h3>${cal.ed?"Editar evento":"Adicionar evento"}</h3><label class="fl">Nome do evento<input id="at" maxlength="80" value="${esc(ed.titulo||"")}"></label><label class="fl">Dia<input type="date" id="ad" value="${ed.data||cal.sel}"></label><label class="fl">Horário<input type="time" id="ah" value="${esc(ed.hora||"")}"></label><label class="fl">Local<input id="al" maxlength="120" value="${esc(ed.local||"")}"></label><button class="btn" id="as">Salvar evento</button>${cal.ed?'<button class="btn alt" id="ac" style="margin-top:8px">Cancelar edição</button>':""}</div>`:""}`;
-  const mv=n=>{cal.m+=n;if(cal.m<0){cal.m=11;cal.a--}if(cal.m>11){cal.m=0;cal.a++}cal.ed=null;agenda()};
+  <div class="team"><h3>${dm(cal.sel)}</h3>${dia.length?dia.map(e=>item(e,1)).join(""):'<span style="color:var(--mut)">Nenhum evento neste dia.</span>'}</div>
+  <div class="team"><h3>Eventos de ${MES[cal.m]}</h3>${cal.ev.length?cal.ev.map(e=>item(e)).join(""):'<span style="color:var(--mut)">Nenhum evento neste mês.</span>'}</div>
+  <div class="team"><h3>Compartilhar agenda</h3><div class="seg" style="margin-bottom:10px"><button data-tp="sem" class="${cal.tp=="sem"?"on":""}">Semana</button><button data-tp="mes" class="${cal.tp=="mes"?"on":""}">Mês</button></div><div class="row" style="margin:0"><button class="btn alt" id="jd">Baixar JPEG</button><button class="btn" id="jw">Enviar no WhatsApp</button></div><small style="color:var(--mut)">${cal.tp=="sem"?"Semana do dia selecionado no calendário.":"Mês exibido no calendário."}</small></div>
+  ${ROLE?`<div class="team"><h3>${cal.ed?"Editar evento":"Adicionar evento"}</h3><label class="fl">Nome do evento<input id="at" maxlength="80" value="${esc(ed.titulo||"")}"></label><div class="g2"><label class="fl">Início – dia<input type="date" id="ad" value="${ed.data||cal.sel}"></label><label class="fl">Início – hora<input type="time" id="ah" value="${esc(ed.hora||"")}"></label><label class="fl">Fim – dia (opcional)<input type="date" id="af" value="${ed.dataFim||""}"></label><label class="fl">Fim – hora (opcional)<input type="time" id="ahf" value="${esc(ed.horaFim||"")}"></label></div><label class="fl">Local<input id="al" maxlength="120" value="${esc(ed.local||"")}"></label><button class="btn" id="as">Salvar evento</button>${cal.ed?'<button class="btn alt" id="ac" style="margin-top:8px">Cancelar edição</button>':""}</div>`:""}`;
+  const mv=n=>{cal.m+=n;if(cal.m<0){cal.m=11;cal.a--}if(cal.m>11){cal.m=0;cal.a++}cal.ed=null;agenda()},fe=id=>cal.ev.find(e=>e.id==id);
   $("#pv").onclick=()=>mv(-1);$("#nx").onclick=()=>mv(1);
   document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{cal.sel=b.dataset.d;agenda()});
+  document.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{cal.tp=b.dataset.tp;agenda()});
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>window.open(gUrl(fe(b.dataset.g)),"_blank"));
+  document.querySelectorAll("[data-ic]").forEach(b=>b.onclick=()=>icsDl(fe(b.dataset.ic)));
   document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{cal.ed=b.dataset.ed;agenda();$("#at").scrollIntoView({block:"center"})});
   document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar este evento?"))return;try{await gDel("agenda",b.dataset.dl);cal.k=null;agenda()}catch(e){toast("Erro: "+(e.message||e))}});
+  const gerar=async share=>{let card;
+    try{if(cal.tp=="mes"){if(!cal.ev.length)return toast("Nenhum evento neste mês");const g={};cal.ev.forEach(e=>{const d=e.data<pre+"01"?pre+"01":e.data;(g[d]=g[d]||[]).push(e)});card=agCard("Agenda Mensal",`${MES[cal.m]}/${cal.a}`,Object.keys(g).sort().map(d=>[d,g[d]]))}
+    else{const s=new Date(cal.sel+"T12:00:00");s.setDate(s.getDate()-s.getDay());const i=dISO(s),dias=[];for(let k=0;k<7;k++){const d=new Date(s);d.setDate(s.getDate()+k);dias.push(dISO(d))}
+      const ev=await agRange(i,dias[6]);ev.sort((x,y)=>(x.hora||"").localeCompare(y.hora||""));card=agCard("Agenda Semanal",`${dm(i)} a ${dm(dias[6])}/${dias[6].slice(0,4)}`,dias.map(d=>[d,ev.filter(e=>cobre(e,d))]))}
+    }catch(e){return toast("Erro ao gerar: "+(e.message||e))}
+    const t=document.createElement("div");t.innerHTML=card;exp(share,t.firstElementChild,`agenda-${cal.tp}-${cal.sel}.jpg`)};
+  $("#jd").onclick=()=>gerar(false);$("#jw").onclick=()=>gerar(true);
   if($("#ac"))$("#ac").onclick=()=>{cal.ed=null;agenda()};
   if($("#as"))$("#as").onclick=async()=>{
-    const o={titulo:$("#at").value.trim(),data:$("#ad").value,hora:$("#ah").value,local:$("#al").value.trim(),por:S.user,ts:Date.now()};
-    if(!o.titulo||!o.data)return toast("Preencha o nome e o dia");
+    const o={titulo:$("#at").value.trim(),data:$("#ad").value,hora:$("#ah").value,dataFim:$("#af").value,horaFim:$("#ahf").value,local:$("#al").value.trim(),por:S.user,ts:Date.now()};
+    if(!o.titulo||!o.data)return toast("Preencha o nome e o dia de início");
+    if(o.horaFim&&!o.dataFim)o.dataFim=o.data;
+    if(o.horaFim&&!o.hora)return toast("Informe também a hora de início");
+    if(o.dataFim&&o.dataFim<o.data||(o.dataFim==o.data&&o.horaFim&&o.horaFim<o.hora))return toast("O fim precisa ser depois do início");
     try{await gSet("agenda",cal.ed,o);cal.ed=null;cal.k=null;cal.a=+o.data.slice(0,4);cal.m=+o.data.slice(5,7)-1;cal.sel=o.data;toast("Evento salvo");agenda()}catch(e){toast("Erro ao salvar: "+(e.message||e))}}}
 // células
 const cel={ed:null},waUrl=n=>{let d=String(n||"").replace(/\D/g,"");if(d.length&&d.length<=11)d="55"+d;return "https://wa.me/"+d};
@@ -342,7 +377,10 @@ async function aniv(){
   $("#m").innerHTML=LOAD;let l=[];try{l=await gGet("aniversarios",[["mes","==",an.m]])}catch(e){toast("Erro ao carregar: "+(e.message||e))}
   l.sort((x,y)=>x.dia-y.dia);
   $("#m").innerHTML=`<div class="team"><div class="cn"><button id="pv">‹</button><b>${MES[an.m-1]}</b><button id="nx">›</button></div>${l.length?l.map(x=>`<div class="al"><b>${x.dia}</b><span style="flex:1">${esc(x.nome)}</span>${ROLE?`<button class="clr" data-dl="${x.id}">Apagar</button>`:""}</div>`).join(""):'<span style="color:var(--mut)">Nenhum aniversariante neste mês.</span>'}</div>
+  ${l.length?`<div class="row"><button class="btn alt" id="jd">Baixar JPEG</button><button class="btn" id="jw">Enviar no WhatsApp</button></div>`:""}
   ${ROLE?`<div class="team"><h3>Adicionar aniversariante</h3><label class="fl">Nome<input id="an" maxlength="60"></label><label class="fl">Dia<input id="ad" type="number" inputmode="numeric" min="1" max="31"></label><label class="fl">Mês<select id="am">${opts(MES.map((m,i)=>[i+1,m]),an.m)}</select></label><button class="btn" id="as">Adicionar</button></div>`:""}`;
+  const ga=share=>{const t=document.createElement("div");t.innerHTML=`<div class="r ag">${head("Aniversariantes",MES[an.m-1])}${l.map(x=>`<div class="ad"><div class="dn"><b>${x.dia}</b></div><div class="ev"><b>${esc(x.nome)}</b></div></div>`).join("")}${gerado()}`;exp(share,t.firstElementChild,`aniversariantes-${z2(an.m)}.jpg`)};
+  if($("#jd")){$("#jd").onclick=()=>ga(false);$("#jw").onclick=()=>ga(true)}
   const mv=n=>{an.m+=n;if(an.m<1)an.m=12;if(an.m>12)an.m=1;aniv()};$("#pv").onclick=()=>mv(-1);$("#nx").onclick=()=>mv(1);
   document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar este aniversariante?"))return;try{await gDel("aniversarios",b.dataset.dl);aniv()}catch(e){toast("Erro: "+(e.message||e))}});
   if($("#as"))$("#as").onclick=async()=>{const nome=$("#an").value.trim(),dia=Math.round(+$("#ad").value),mes=+$("#am").value;

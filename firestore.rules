@@ -6,15 +6,15 @@ service cloud.firestore {
     function admin() {
       return request.auth != null && request.auth.token.email in [
         "jonatan.felipeschetz@gmail.com",
-        "jonatan.felipeschetz@icloud.com"
+        "jonatan.felipeschetz@icloud.com",
+        "lucas.spectrys@hotmail.com",
+        "thaismoraes2507@gmail.com"
       ];
     }
 
     // Líderes: cada e-mail -> id da equipe (os mesmos ids do config.js).
     function eqLider() {
       return request.auth == null ? "" : {
-        "lucas_spectrys@hotmail.com": "frontline",
-        "thaismoraes2507@gmail.com":  "frontline",
         "arceno.gui@gmail.com":       "emet",
         "amaralpaula221@gmail.com":   "zoe",
         "nathalicarceno@gmail.com":   "adefinir"
@@ -32,6 +32,43 @@ service cloud.firestore {
       allow read, delete: if admin() || doLider(resource.data.equipe);
       allow create: if admin() || doLider(request.resource.data.equipe);
       allow update: if admin() || (doLider(resource.data.equipe) && doLider(request.resource.data.equipe));
+    }
+
+    // Relógio de Oração – pedidos: qualquer pessoa envia; só líderes leem e apagam.
+    match /pedidos/{id} {
+      allow read, delete: if lider();
+      allow create: if request.resource.data.keys().hasOnly(['nome', 'texto', 'ts', 'por'])
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() > 0 && request.resource.data.texto.size() <= 600
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 60
+        && request.resource.data.ts is number
+        && (request.resource.data.por == "" || (request.auth != null && request.resource.data.por == request.auth.token.email));
+    }
+
+    // Site público: todos leem; só líderes (e admins) escrevem.
+    function lider() { return admin() || eqLider() != ""; }
+    match /agenda/{id} {
+      allow read: if true;
+      allow create, update: if lider() && request.resource.data.keys().hasOnly(['titulo','data','hora','dataFim','horaFim','local','por','ts'])
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() > 0 && request.resource.data.titulo.size() <= 80
+        && request.resource.data.data is string && request.resource.data.data.size() == 10
+        && request.resource.data.hora.size() <= 5 && request.resource.data.dataFim.size() <= 10 && request.resource.data.horaFim.size() <= 5 && request.resource.data.local.size() <= 120
+        && request.resource.data.por == request.auth.token.email;
+      allow delete: if lider();
+    }
+    match /aniversarios/{id} {
+      allow read: if true;
+      allow create, update: if lider() && request.resource.data.keys().hasOnly(['nome','dia','mes','por','ts'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 60
+        && request.resource.data.dia is number && request.resource.data.dia >= 1 && request.resource.data.dia <= 31
+        && request.resource.data.mes is number && request.resource.data.mes >= 1 && request.resource.data.mes <= 12
+        && request.resource.data.por == request.auth.token.email;
+      allow delete: if lider();
+    }
+    // Células (id = id da equipe): todos leem; admin edita todas, cada líder edita a sua.
+    match /celulas/{id} {
+      allow read: if true;
+      allow write: if admin() || doLider(id);
     }
 
     // Escala da Célula: o id do documento começa com o id da equipe (ex.: zoe_2027-01-09).

@@ -71,3 +71,5 @@ Com `apiKey` vazio no `config.js`, o site abre em **modo demonstração** (dados
 
 ## Site público (sem login)
 A página inicial tem o botão **Entrar**, que abre 6 abas: Agenda, Células, Parceiro de Deus, Relógio de Oração, Aniversariantes (qualquer pessoa com o link vê) e Área do Líder (pede e-mail e senha; Lançar, Relatórios e Escala da Célula). Só líderes logados adicionam eventos e aniversários; os dados das células são editados pelo líder de cada uma (ou pelo administrador). **Publique o novo `firestore.rules`**, senão essas abas não carregam.
+
+**Atualização:** eventos têm início e fim opcionais, botões de Google Agenda / Agenda do iPhone, JPEG da agenda (semana ou mês) e dos aniversariantes. Pedidos de oração: qualquer pessoa envia; só líderes logados leem e apagam (republique o `firestore.rules`).
