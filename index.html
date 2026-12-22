@@ -7,16 +7,16 @@
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif;padding-bottom:90px}
 h1,h2,h3{font-family:"Arial Black","Segoe UI Black",Impact,sans-serif;margin:0;letter-spacing:.2px}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 .top{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:3px solid var(--brown);background:var(--bg)}
 .top img{width:54px;height:54px;border-radius:12px}.top h1{font-size:17px;color:var(--sand)}.top small{color:var(--mut)}
 .top .sp{flex:1}.link{background:none;border:0;color:var(--mut);text-decoration:underline;padding:8px}
-nav{display:flex;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav{display:flex;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 nav button{flex:1;padding:13px 4px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font-weight:700}
 nav button.on{color:var(--sand);border-color:var(--sand)}
 main{max-width:760px;margin:0 auto;padding:14px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-select,input{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
+select,input,textarea{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
 select{flex:1;min-width:110px}
 .seg{display:flex;width:100%;background:var(--bg2);border-radius:12px;padding:4px;gap:4px}
 .seg button{flex:1;padding:10px 4px;border:0;border-radius:9px;background:none;color:var(--mut);font-weight:700}
@@ -35,7 +35,7 @@ select{flex:1;min-width:110px}
 .login{max-width:360px;margin:8vh auto;padding:20px;text-align:center}.login img{width:200px;border-radius:20px}.login input{width:100%;margin:6px 0}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--sand);color:var(--bg);padding:11px 18px;border-radius:12px;font-weight:700;z-index:9;max-width:90%}
 .scroll{overflow:hidden}
-nav button{font-size:13px}
+nav button{font-size:13px;flex:1 0 auto;padding:13px 12px;white-space:nowrap}
 .bar input[type=date]{flex:1;min-width:140px}
 .th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.th h3{margin:0!important}.tn{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;min-width:0}.tn small{color:var(--mut)}
 .clr{background:none;border:1px solid #a55;color:#e9a;border-radius:8px;padding:6px 10px;font-size:12px;min-height:34px;white-space:nowrap}
@@ -55,6 +55,17 @@ nav button{font-size:13px}
 .b0{background:#34495c;color:#aab9c7}.b1{background:#B6D7A8;color:#1d3a14}.b2{background:#6AA84F;color:#fff}.b3{background:var(--sand);color:var(--bg);box-shadow:0 0 0 2px var(--brown)}
 .star{color:var(--sand)}.rf{margin-top:18px;display:flex;justify-content:space-between;color:var(--mut);font-size:14px}
 .leg{margin-top:14px;font-size:14px;color:var(--mut)}
+textarea{width:100%;min-height:96px;resize:vertical;line-height:1.4}
+.al{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.al:last-child{border-bottom:0}
+.al b{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--brown);background:var(--bg);color:var(--sand);display:flex;align-items:center;justify-content:center;font:15px "Arial Black",Impact,sans-serif}
+.pd{border-bottom:1px solid var(--line);padding:12px 0}.pd:last-child{border-bottom:0}.pd .pn{color:var(--sand);font-weight:800}.pd .pm{color:var(--mut);font-size:12px;margin-left:6px}.pd p{margin:5px 0 0;white-space:pre-wrap;word-break:break-word}
+.pd .clr{margin-top:6px}
+/* imagem do Relógio de Oração */
+.or .ot{font:italic 700 60px Georgia,"Times New Roman",serif;color:var(--sand);text-align:center;margin:4px 0 0;line-height:1.1}
+.or .os{text-align:center;color:var(--mut);font-size:20px;letter-spacing:5px;margin:6px 0 4px}.or .orn{text-align:center;color:var(--brown);letter-spacing:12px;margin:6px 0 14px;font-size:18px}
+.or .oi{display:flex;align-items:center;gap:24px;padding:15px 4px;border-bottom:1px solid var(--line);font-size:27px;line-height:1.3}.or .oi:last-of-type{border-bottom:0}
+.or .oi b{flex:none;width:62px;height:62px;border-radius:50%;border:3px solid var(--brown);background:var(--bg2);color:var(--sand);display:flex;align-items:center;justify-content:center;font:28px "Arial Black",Impact,sans-serif}
+.or .rf{justify-content:center;text-align:center;font-size:19px;margin-top:20px}
 </style></head><body>
 <div id="app"></div>
 <script src="config.js"></script>
@@ -101,7 +112,7 @@ async function getEsc(eq,data){
   const d=await db.collection("escalas").doc(eq+"_"+data).get();return d.exists?d.data():null}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
-const n1=v=>v==null?"–":String(Math.round(v*10)/10).replace(".",","),memb=r=>(r.fm||0)*W.fm+(r.arena||0)*W.arena+(r.familia||0)*W.fam;
+const m1=v=>v==null?"–":v.toFixed(1).replace(".",","),n1=v=>v==null?"–":String(Math.round(v*10)/10).replace(".",","),memb=r=>(r.fm||0)*W.fm+(r.arena||0)*W.arena+(r.familia||0)*W.fam;
 const lvl=(v,k)=>v==null?0:v>=MT.SHARK[k]?3:v>=MT.ELITE[k]?2:v>=MT.BETA[k]?1:0;
 function st(eq,mes){
   const rs=S.rows.filter(r=>r.equipe==eq&&r.mes==mes),t={},n={};
@@ -115,8 +126,9 @@ function shell(){
   if(!ROLE.admin&&S.aba=="rel")S.aba="lan";
   $("#app").innerHTML=`${demo?'<div class="demo">Modo demonstração – os dados ficam só neste aparelho</div>':""}
   <div class="top"><img src="logo.jpg" alt="Rocha"><div><h1>Equipe Rocha</h1><small>${ROLE.eq?nm(ROLE.eq)+" · ":""}${S.ano}</small></div><div class="sp"></div>${demo?"":'<button class="link" id="sair">Sair</button>'}</div>
-  <nav><button data-a="lan">Lançar</button>${ROLE.admin?'<button data-a="rel">Relatórios</button>':""}<button data-a="esc">Escala da Célula</button></nav><main id="m"></main>`;
+  <nav><button data-a="lan">Lançar</button>${ROLE.admin?'<button data-a="rel">Relatórios</button>':""}<button data-a="esc">Escala da Célula</button><button data-a="or">Relógio de Oração</button></nav><main id="m"></main>`;
   document.querySelectorAll("nav button").forEach(b=>{b.classList.toggle("on",b.dataset.a==S.aba);b.onclick=()=>{S.aba=b.dataset.a;shell();draw()}});
+  {const n=$("nav"),a=n.querySelector(".on");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2}
   if(!demo)$("#sair").onclick=()=>au.signOut()}
 const opts=(a,sel)=>a.map(([v,t])=>`<option value="${v}" ${v==sel?"selected":""}>${t}</option>`).join("");
 const anos=()=>{const a=[];for(let y=Math.min(A0,...ABERTOS.map(x=>x.ano));y<=Math.max(A0+1,hoje.getFullYear()+1,S.ano);y++)a.push([y,y]);return a};
@@ -125,7 +137,7 @@ const ajusta=()=>{const ms=mesesDe(S.ano);if(!ms.includes(S.mes))S.mes=ms[0];con
 function bind(){
   $("#mes").onchange=e=>{S.mes=+e.target.value;ajusta();draw()};
   $("#ano").onchange=async e=>{S.ano=+e.target.value;ajusta();await load();shell();draw()}}
-function draw(){S.aba=="lan"?lancar():S.aba=="rel"?relat():escala()}
+function draw(){S.aba=="lan"?lancar():S.aba=="rel"?relat():S.aba=="or"?oracao():escala()}
 function lancar(){
   const sem=S.modo=="sem",has=c=>S.rows.some(r=>r.mes==S.mes&&r.ciclo==c);
   let h=bar()+`<div class="seg" style="margin-bottom:10px"><button data-m="sem" class="${sem?"on":""}">Semanal (ciclo)</button><button data-m="men" class="${sem?"":"on"}">Fechamento do mês</button></div>`;
@@ -169,14 +181,14 @@ function rSem(){
   if(!rs.some(x=>x.r))return `<div class="msg">Nenhum lançamento no ciclo ${S.ciclo} de ${MES[S.mes-1]}. Preencha na aba Lançar.</div>`;
   const top=Math.max(...rs.map(x=>x.r?memb(x.r):-1)),T={};FS.forEach(([f])=>T[f]=rs.reduce((a,x)=>a+(x.r?.[f]||0),0));
   return `<div class="r">${head("Relatório Semanal",`Ciclo ${S.ciclo} · ${MES[S.mes-1]}/${S.ano}`)}<table><tr><th>Célula</th>${FS.map(([,l])=>`<th>${l}</th>`).join("")}<th>Membresia</th></tr>
-  ${rs.map(({eq,r})=>`<tr><td>${nm(eq)}${r&&memb(r)==top&&top>0?' <span class="star">★</span>':""}</td>${FS.map(([f])=>`<td>${r?.[f]??"–"}</td>`).join("")}<td><b>${r?n1(memb(r)):"–"}</b></td></tr>`).join("")}
-  <tr class="t"><td>Total</td>${FS.map(([f])=>`<td>${T[f]}</td>`).join("")}<td>${n1(rs.reduce((a,x)=>a+(x.r?memb(x.r):0),0))}</td></tr></table>${foot()}`}
+  ${rs.map(({eq,r})=>`<tr><td>${nm(eq)}${r&&memb(r)==top&&top>0?' <span class="star">★</span>':""}</td>${FS.map(([f])=>`<td>${r?.[f]??"–"}</td>`).join("")}<td><b>${r?m1(memb(r)):"–"}</b></td></tr>`).join("")}
+  <tr class="t"><td>Total</td>${FS.map(([f])=>`<td>${T[f]}</td>`).join("")}<td>${m1(rs.reduce((a,x)=>a+(x.r?memb(x.r):0),0))}</td></tr></table>${foot()}`}
 function rMes(){
   const D=EQ.map(eq=>({eq,s:st(eq,S.mes)}));if(!D.some(x=>x.s.ciclos||x.s.kg||x.s.con||x.s.bat||x.s.rev))return `<div class="msg">Nenhum lançamento em ${MES[S.mes-1]}. Preencha na aba Lançar.</div>`;
   const sm=k=>D.reduce((a,x)=>a+x.s[k],0);
   return `<div class="r">${head("Relatório Mensal",`${MES[S.mes-1]}/${S.ano}`)}<table><tr><th>Célula</th><th>Célula<br>média</th><th>Família<br>média</th><th>PD</th><th>KG do<br>Amor</th><th>Connect<br>Day</th><th>Batismo</th><th>Rev.<br>Vidas</th><th>Memb.<br>média</th><th>FINAL</th></tr>
-  ${D.map(({eq,s})=>`<tr><td>${nm(eq)}<small>${s.ciclos} ciclo${s.ciclos==1?"":"s"}</small></td><td>${n1(s.cel)}<br>${bd(s.l[0])}</td><td>${n1(s.fam)}<br>${bd(s.l[1])}</td><td>${s.t.pd}<br>${bd(s.l[2])}</td><td>${s.kg}<br>${bd(s.l[3])}</td><td>${s.con}</td><td>${s.bat}</td><td>${s.rev}</td><td><b>${n1(s.mem)}</b></td><td>${bd(s.fin)}</td></tr>`).join("")}
-  <tr class="t"><td>Total</td><td></td><td></td><td>${D.reduce((a,x)=>a+x.s.t.pd,0)}</td><td>${sm("kg")}</td><td>${sm("con")}</td><td>${sm("bat")}</td><td>${sm("rev")}</td><td>${n1(D.reduce((a,x)=>a+(x.s.mem||0),0))}</td><td></td></tr></table>
+  ${D.map(({eq,s})=>`<tr><td>${nm(eq)}<small>${s.ciclos} ciclo${s.ciclos==1?"":"s"}</small></td><td>${n1(s.cel)}<br>${bd(s.l[0])}</td><td>${n1(s.fam)}<br>${bd(s.l[1])}</td><td>${s.t.pd}<br>${bd(s.l[2])}</td><td>${s.kg}<br>${bd(s.l[3])}</td><td>${s.con}</td><td>${s.bat}</td><td>${s.rev}</td><td><b>${m1(s.mem)}</b></td><td>${bd(s.fin)}</td></tr>`).join("")}
+  <tr class="t"><td>Total</td><td></td><td></td><td>${D.reduce((a,x)=>a+x.s.t.pd,0)}</td><td>${sm("kg")}</td><td>${sm("con")}</td><td>${sm("bat")}</td><td>${sm("rev")}</td><td>${m1(D.reduce((a,x)=>a+(x.s.mem||0),0))}</td><td></td></tr></table>
   <div class="leg">FINAL = menor nível entre Célula, Família, PD e KG do Amor. Metas SHARK: Célula ${MT.SHARK.cel} · Família ${MT.SHARK.fam} · PD ${MT.SHARK.pd} · KG ${MT.SHARK.kg}</div>${foot()}`}
 function rAno(){
   const D=EQ.map(eq=>{const ms=MES.map((_,i)=>st(eq,i+1)),mm=ms.map(s=>s.mem).filter(v=>v!=null);
@@ -184,17 +196,54 @@ function rAno(){
   if(!D.some(x=>x.pd||x.kg||x.mem!=null))return `<div class="msg">Nenhum lançamento em ${S.ano}.</div>`;
   const top=Math.max(...D.map(x=>x.pd));
   return `<div class="r">${head("Relatório Anual",String(S.ano))}<table><tr><th>Célula</th><th>PD<br>no ano</th><th>KG do<br>Amor</th><th>Connect<br>Day</th><th>Batismo</th><th>Rev.<br>Vidas</th><th>Memb.<br>média</th><th>Meses<br>SHARK</th></tr>
-  ${D.map(x=>`<tr><td>${nm(x.eq)}${x.pd==top&&top>0?' <span class="star">★</span>':""}</td><td><b>${x.pd}</b></td><td>${x.kg}</td><td>${x.con}</td><td>${x.bat}</td><td>${x.rev}</td><td>${n1(x.mem)}</td><td>${x.sh}</td></tr>`).join("")}
-  <tr class="t"><td>Total</td>${["pd","kg","con","bat","rev"].map(k=>`<td>${D.reduce((a,x)=>a+x[k],0)}</td>`).join("")}<td>${n1(D.reduce((a,x)=>a+(x.mem||0),0))}</td><td>${D.reduce((a,x)=>a+x.sh,0)}</td></tr></table>
-  <table style="margin-top:22px;font-size:16px"><tr><th>Membresia/mês</th>${MES.map(m=>`<th>${m.slice(0,3)}</th>`).join("")}</tr>${D.map(x=>`<tr><td>${nm(x.eq)}</td>${x.ms.map(s=>`<td>${n1(s.mem)}</td>`).join("")}</tr>`).join("")}</table>${foot()}`}
-async function exp(share,el,nome){
+  ${D.map(x=>`<tr><td>${nm(x.eq)}${x.pd==top&&top>0?' <span class="star">★</span>':""}</td><td><b>${x.pd}</b></td><td>${x.kg}</td><td>${x.con}</td><td>${x.bat}</td><td>${x.rev}</td><td>${m1(x.mem)}</td><td>${x.sh}</td></tr>`).join("")}
+  <tr class="t"><td>Total</td>${["pd","kg","con","bat","rev"].map(k=>`<td>${D.reduce((a,x)=>a+x[k],0)}</td>`).join("")}<td>${m1(D.reduce((a,x)=>a+(x.mem||0),0))}</td><td>${D.reduce((a,x)=>a+x.sh,0)}</td></tr></table>
+  <table style="margin-top:22px;font-size:16px"><tr><th>Membresia/mês</th>${MES.map(m=>`<th>${m.slice(0,3)}</th>`).join("")}</tr>${D.map(x=>`<tr><td>${nm(x.eq)}</td>${x.ms.map(s=>`<td>${m1(s.mem)}</td>`).join("")}</tr>`).join("")}</table>${foot()}`}
+async function exp(share,el,nome,texto){
   if(!el)return toast("Não há nada para exportar");
   toast("Gerando imagem…");const box=document.createElement("div");box.style.cssText="position:fixed;left:-9999px;top:0;width:1000px";const c=el.cloneNode(true);c.style.zoom=1;box.append(c);document.body.append(box);
   try{const cv=await html2canvas(c,{scale:2,backgroundColor:"#131D26",useCORS:true});
     cv.toBlob(async b=>{const f=new File([b],nome,{type:"image/jpeg"});
-      if(share&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}
-      else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nome;a.click();if(share)toast("Imagem baixada – anexe no WhatsApp")}},"image/jpeg",.92)
+      if(share&&navigator.canShare&&navigator.canShare({files:[f]})){let ok=false;if(texto){try{await navigator.clipboard.writeText(texto);ok=true}catch(e){}}try{await navigator.share(texto?{files:[f],text:texto}:{files:[f]});if(ok)toast("Mensagem copiada – se não vier junto, é só colar")}catch(e){}}
+      else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nome;a.click();if(share){let ok=false;if(texto){try{await navigator.clipboard.writeText(texto);ok=true}catch(e){}}toast(ok?"Imagem baixada e mensagem copiada – cole no WhatsApp":"Imagem baixada – anexe no WhatsApp")}}},"image/jpeg",.92)
   }catch(e){toast("Erro ao gerar imagem")}finally{box.remove()}}
+// ---------- relógio de oração ----------
+const ALVOS=["Orar pela liderança, Bispos Robson e Lúcia, Bispos Lucas e Priscila, Bispos Cirino e Vânia, Bispos Ireno e Wal, Bispos Cristiano e Leandra, Pastores Filipe e Larissa","Pela Sara Itajaí","Pelos Líderes","Pelos Núcleos de Célula","Por Cada Célula","Pelos Momentos das Células","Pelo Revisão de Vidas e IV","Por Toda a Equipe","Por aqueles que se colocam na brecha em oração e jejum"];
+const MSG_ORACAO="❤️‍🔥 *ESTÁ ABERTO O NOSSO RELÓGIO DE ORAÇÃO!*\n\nA partir das 00:00 até as 23:59, está aberto o nosso Relógio de Oração. Um tempo separado para buscarmos a presença de Deus e intercedermos pela nossa equipe, pela nossa igreja e por tudo aquilo que o Senhor tem confiado a nós.\n\nNão deixe esse momento passar! Separe pelo menos 15 minutos do seu dia, entre nesse propósito conosco e vamos juntos levantar um clamor. \n\nDeus abençoe a todos! ❤️‍🔥";
+async function pedList(){
+  if(demo)return ls("p").sort((a,b)=>b.ts-a.ts);
+  const x=await db.collection("pedidos").orderBy("ts","desc").limit(300).get();return x.docs.map(d=>({id:d.id,...d.data()}))}
+async function pedAdd(o){
+  if(demo){const a=ls("p");a.push({...o,id:String(o.ts)});localStorage.setItem("rocha_p",JSON.stringify(a));return}
+  await db.collection("pedidos").add(o)}
+async function pedDel(id){
+  if(demo){localStorage.setItem("rocha_p",JSON.stringify(ls("p").filter(x=>x.id!=id)));return}
+  await db.collection("pedidos").doc(id).delete()}
+function cardOr(){
+  return `<div class="r or"><div class="rh"><img src="logo.jpg"><div><h2>EQUIPE ROCHA</h2><p><b>Relógio de Oração</b> — aberto das 00:00 às 23:59</p></div></div>
+  <div class="ot">Alvos de Oração</div><div class="orn">◆ ◆ ◆</div>
+  ${ALVOS.map((t,i)=>`<div class="oi"><b>${i+1}</b><span>${esc(t)}</span></div>`).join("")}
+  <div class="rf"><span>Separe pelo menos 15 minutos do seu dia e entre nesse propósito conosco.</span></div></div>`}
+async function oracao(){
+  const dt=ts=>{const d=new Date(ts),z=n=>String(n).padStart(2,"0");return `${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`};
+  $("#m").innerHTML=`<div class="team"><h3>Alvos de oração</h3>${ALVOS.map((t,i)=>`<div class="al"><b>${i+1}</b><span>${esc(t)}</span></div>`).join("")}</div>
+  <div class="row"><button class="btn alt" id="dl">Baixar JPEG</button><button class="btn" id="sh">Enviar no WhatsApp</button></div>
+  <div class="team"><h3>Mensagem que acompanha a imagem</h3><div style="white-space:pre-wrap;font-size:14px;color:var(--mut);margin-bottom:10px">${esc(MSG_ORACAO)}</div><button class="btn alt" id="cp">Copiar mensagem</button></div>
+  <div class="team"><h3>Pedidos de oração</h3><label class="fl">Seu nome (opcional)<input id="pn" maxlength="60" placeholder="Pode deixar em branco"></label>
+  <label class="fl">Pedido de oração<textarea id="pt" maxlength="600" placeholder="Escreva aqui o seu pedido"></textarea></label><button class="btn" id="pp">Publicar pedido</button></div>
+  <div class="team"><h3>Histórico de pedidos</h3><div id="hist" style="color:var(--mut)">Carregando…</div></div>`;
+  const card=()=>{const t=document.createElement("div");t.innerHTML=cardOr();return t.firstChild};
+  $("#dl").onclick=()=>exp(false,card(),"relogio-de-oracao.jpg");
+  $("#sh").onclick=()=>exp(true,card(),"relogio-de-oracao.jpg",MSG_ORACAO);
+  $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(MSG_ORACAO);toast("Mensagem copiada!")}catch(e){toast("Não consegui copiar – selecione o texto e copie")}};
+  const hist=async()=>{
+    let l=[];try{l=await pedList()}catch(e){$("#hist").textContent="Erro ao carregar: "+(e.message||e);return}
+    $("#hist").innerHTML=l.length?l.map(x=>`<div class="pd"><span class="pn">${esc(x.nome||"Anônimo")}</span><span class="pm">${dt(x.ts)}</span><p style="color:var(--txt)">${esc(x.texto)}</p>${ROLE.admin?`<button class="clr" data-pd="${esc(x.id)}">Apagar</button>`:""}</div>`).join(""):"Ainda não há pedidos. Seja o primeiro!";
+    document.querySelectorAll("[data-pd]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar este pedido de oração?"))return;try{await pedDel(b.dataset.pd);hist()}catch(e){toast("Erro ao apagar: "+(e.message||e))}})};
+  $("#pp").onclick=async()=>{
+    const texto=$("#pt").value.trim();if(!texto)return toast("Escreva o pedido de oração");
+    try{await pedAdd({nome:$("#pn").value.trim(),texto,ts:Date.now(),por:S.user});$("#pt").value="";$("#pn").value="";toast("Pedido publicado");hist()}catch(e){toast("Erro ao publicar: "+(e.message||e))}};
+  hist()}
 // ---------- escala da célula ----------
 const MOM=[["abertura","Abertura"],["quebra","Quebra Gelo"],["louvor","Louvor"],["palavra","Palavra e Apelo"],["kg","Kg do Amor"],["parceiro","Parceiro de Deus"],["cadeira","Cadeira Vazia"],["caixinha","Caixinha dos Milagres"],["avisos","Avisos"],["oracao","Oração e Benção Final"],["lanche","Lanche"]];
 const isoHoje=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
