@@ -44,6 +44,10 @@ Site simples para lançar os números de cada ciclo e do fechamento do mês, e g
 
 - **Limpar dados:** na aba Lançar, cada célula tem o botão **Limpar dados** (apaga só aquela equipe no ciclo, ou no fechamento, que estiver aberto). Embaixo há também o botão para limpar o ciclo de todas as células. Sempre pede confirmação.
 - **Escala da Célula:** escolha a célula e a data, preencha quem fica responsável por cada momento, toque em **Salvar escala** e depois em **Baixar JPEG** ou **Enviar no WhatsApp**. 
+- **Relógio de Oração:** aba para todos os acessos. Mostra os 9 alvos de oração, gera o JPEG (`Baixar JPEG` / `Enviar no WhatsApp`, já com a mensagem pronta, que também é copiada) e tem a caixa de pedidos de oração, com nome opcional e histórico. Só administrador apaga pedidos. Os alvos e a mensagem ficam no `index.html` (`ALVOS` e `MSG_ORACAO`). Precisa publicar o `firestore.rules` atualizado (regra `pedidos`).
+- **Membresia nos relatórios:** sempre com 1 casa decimal (ex.: 14,0).
+- **Dezembro/2026 (ciclos 3, 4 e 5):** liberados no `index.html` (`ABERTOS`), antes do início oficial em janeiro de 2027. Aparecem no seletor de ano (2026), com só o mês Dezembro e só os ciclos 3 a 5.
+- **Líderes ao lado do nome da célula:** aparecem na aba Lançar (ex.: "Zoe – Líderes Ana Paula e Ana Claudia"). Os nomes padrão estão no `index.html` (`LIDERES_PADRAO`); para trocar sem mexer no código, acrescente `lider: "Nome"` na equipe em `config.js`.
 - **Células:** estão em `config.js` (Front Line, Emet, Zoe e "A definir"). Para dar nome à 4ª equipe, troque só o `nome` dela, sem mexer no `id`.
 - **Período:** os ciclos começam em janeiro de 2027. Dados antigos (2026, equipes Dunamis, Ebenezer, Kerigma, Maranata e Risen) deixam de aparecer; se quiser apagá-los do banco, abra Firestore e exclua os documentos das coleções `lancamentos` e `mensal`.
 
@@ -63,3 +67,7 @@ Com `apiKey` vazio no `config.js`, o site abre em **modo demonstração** (dados
 ## Se algo der errado
 - **"Missing or insufficient permissions" ao salvar:** o e-mail de quem entrou não está na lista de `firestore.rules`, ou as regras não foram publicadas.
 - **"E-mail ou senha incorretos":** confira o usuário em Authentication → Usuários.
+
+
+## Site público (sem login)
+A página inicial tem o botão **Entrar**, que abre 6 abas: Agenda, Células, Parceiro de Deus, Relógio de Oração, Aniversariantes (qualquer pessoa com o link vê) e Área do Líder (pede e-mail e senha; Lançar, Relatórios e Escala da Célula). Só líderes logados adicionam eventos e aniversários; os dados das células são editados pelo líder de cada uma (ou pelo administrador). **Publique o novo `firestore.rules`**, senão essas abas não carregam.

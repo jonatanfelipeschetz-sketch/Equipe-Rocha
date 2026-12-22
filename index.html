@@ -66,6 +66,17 @@ textarea{width:100%;min-height:96px;resize:vertical;line-height:1.4}
 .or .oi{display:flex;align-items:center;gap:24px;padding:15px 4px;border-bottom:1px solid var(--line);font-size:27px;line-height:1.3}.or .oi:last-of-type{border-bottom:0}
 .or .oi b{flex:none;width:62px;height:62px;border-radius:50%;border:3px solid var(--brown);background:var(--bg2);color:var(--sand);display:flex;align-items:center;justify-content:center;font:28px "Arial Black",Impact,sans-serif}
 .or .rf{justify-content:center;text-align:center;font-size:19px;margin-top:20px}
+nav.sn{position:static}.top a{display:contents}
+.home{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 30%,var(--bg3),var(--bg) 70%)}
+.home img{width:210px;max-width:60vw;border-radius:28px}.home h1{font-size:30px;color:var(--sand)}.home .btn{max-width:300px}
+#sub .who{display:flex;justify-content:space-between;align-items:center;padding:4px 16px;color:var(--mut);font-size:13px;background:var(--bg2)}
+.cn{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.cn b{font:17px "Arial Black",Impact,sans-serif;color:var(--sand)}.cn button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg3);color:var(--sand);font-size:22px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cg .dw{text-align:center;color:var(--mut);font-size:12px;padding:4px 0}
+.cg button{position:relative;aspect-ratio:1;border:0;border-radius:10px;background:var(--bg3);color:var(--txt);font-weight:700}.cg button.hj{outline:2px solid var(--brown)}.cg button.on{background:var(--sand);color:var(--bg)}
+.cg button.ev::after{content:"";position:absolute;bottom:5px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:var(--brown)}.cg button.on.ev::after{background:var(--bg)}
+.qr{width:min(280px,80%);background:#fff;padding:10px;border-radius:14px;margin-top:8px}
+.wa{display:block;text-align:center;text-decoration:none;background:#25D366;color:#073b17;font-weight:800;border-radius:12px;padding:13px;margin-top:10px}
+.ci p{margin:6px 0}.ci small{color:var(--mut)}.ci a{color:var(--sand)}.fl select{width:100%;margin-top:3px}
 </style></head><body>
 <div id="app"></div>
 <script src="config.js"></script>
@@ -86,9 +97,10 @@ if(!demo)firebase.initializeApp(CF.firebase);
 const db=demo?null:firebase.firestore(),au=demo?null:firebase.auth();
 const P0=hoje.getFullYear()<A0&&ABERTOS.length?ABERTOS[0]:null;
 let S={ano:P0?P0.ano:Math.max(A0,hoje.getFullYear()),mes:P0?P0.mes:hoje.getFullYear()<A0?1:hoje.getMonth()+1,ciclo:P0?P0.ciclos[0]:1,rows:[],men:[],aba:"lan",modo:"sem",rep:"sem",user:"demo"};
-let ROLE={admin:true,eq:null};
+let ROLE=demo?{admin:true,eq:null}:null;
 const LIDERES_PADRAO={frontline:"Ob Lucas e Ob Thais",emet:"João",zoe:"Ana Paula e Ana Claudia",adefinir:"Nathali"};
-const lid=id=>{const e=(CF.equipes||[]).find(x=>x.id==id)||{},t=(e.lider!=null?e.lider:LIDERES_PADRAO[id])||"";return t?`${/ e |, /.test(t)?"Líderes":"Líder"} ${t}`:""};
+const lidTxt=id=>{const e=(CF.equipes||[]).find(x=>x.id==id)||{};return (e.lider!=null?e.lider:LIDERES_PADRAO[id])||""};
+const lid=id=>{const t=lidTxt(id);return t?`${/ e |, /.test(t)?"Líderes":"Líder"} ${t}`:""};
 const EQV=()=>ROLE.admin?EQ:[ROLE.eq];
 function papel(email){
   const e=String(email||"").toLowerCase(),ad=(CF.admins||[]).map(x=>x.toLowerCase());
@@ -122,22 +134,14 @@ function st(eq,mes){
   o.l=[lvl(o.cel,"cel"),lvl(o.fam,"fam"),lvl(t.pd,"pd"),lvl(o.kg,"kg")];o.fin=Math.min(...o.l);return o}
 const bd=l=>`<i class="b${l}">${l==3?"★ ":""}${NM[l]}</i>`;
 // ---------- telas ----------
-function shell(){
-  if(!ROLE.admin&&S.aba=="rel")S.aba="lan";
-  $("#app").innerHTML=`${demo?'<div class="demo">Modo demonstração – os dados ficam só neste aparelho</div>':""}
-  <div class="top"><img src="logo.jpg" alt="Rocha"><div><h1>Equipe Rocha</h1><small>${ROLE.eq?nm(ROLE.eq)+" · ":""}${S.ano}</small></div><div class="sp"></div>${demo?"":'<button class="link" id="sair">Sair</button>'}</div>
-  <nav><button data-a="lan">Lançar</button>${ROLE.admin?'<button data-a="rel">Relatórios</button>':""}<button data-a="esc">Escala da Célula</button><button data-a="or">Relógio de Oração</button></nav><main id="m"></main>`;
-  document.querySelectorAll("nav button").forEach(b=>{b.classList.toggle("on",b.dataset.a==S.aba);b.onclick=()=>{S.aba=b.dataset.a;shell();draw()}});
-  {const n=$("nav"),a=n.querySelector(".on");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2}
-  if(!demo)$("#sair").onclick=()=>au.signOut()}
 const opts=(a,sel)=>a.map(([v,t])=>`<option value="${v}" ${v==sel?"selected":""}>${t}</option>`).join("");
 const anos=()=>{const a=[];for(let y=Math.min(A0,...ABERTOS.map(x=>x.ano));y<=Math.max(A0+1,hoje.getFullYear()+1,S.ano);y++)a.push([y,y]);return a};
 function bar(extra=""){return `<div class="bar"><select id="mes">${opts(MES.map((m,i)=>[i+1,m]).filter(([n])=>mesesDe(S.ano).includes(n)),S.mes)}</select><select id="ano">${opts(anos(),S.ano)}</select>${extra}</div>`}
 const ajusta=()=>{const ms=mesesDe(S.ano);if(!ms.includes(S.mes))S.mes=ms[0];const cs=cicDe(S.ano,S.mes);if(!cs.includes(S.ciclo))S.ciclo=cs[0]};
 function bind(){
   $("#mes").onchange=e=>{S.mes=+e.target.value;ajusta();draw()};
-  $("#ano").onchange=async e=>{S.ano=+e.target.value;ajusta();await load();shell();draw()}}
-function draw(){S.aba=="lan"?lancar():S.aba=="rel"?relat():S.aba=="or"?oracao():escala()}
+  $("#ano").onchange=async e=>{S.ano=+e.target.value;ajusta();await load();subnav();draw()}}
+function draw(){S.aba=="lan"?lancar():S.aba=="rel"?relat():escala()}
 function lancar(){
   const sem=S.modo=="sem",has=c=>S.rows.some(r=>r.mes==S.mes&&r.ciclo==c);
   let h=bar()+`<div class="seg" style="margin-bottom:10px"><button data-m="sem" class="${sem?"on":""}">Semanal (ciclo)</button><button data-m="men" class="${sem?"":"on"}">Fechamento do mês</button></div>`;
@@ -167,7 +171,7 @@ function relat(){
   h+=S.rep=="ano"?`<div class="bar"><select id="ano">${opts(anos(),S.ano)}</select></div>`:bar(S.rep=="sem"?`<select id="cic">${opts(cicDe(S.ano,S.mes).map(c=>[c,"Ciclo "+c]),S.ciclo)}</select>`:"");
   h+=`<div class="scroll" id="rep"></div><div class="row"><button class="btn alt" id="dl">Baixar JPEG</button><button class="btn" id="sh">Enviar no WhatsApp</button></div>`;
   $("#m").innerHTML=h;
-  if(S.rep=="ano")$("#ano").onchange=async e=>{S.ano=+e.target.value;ajusta();await load();shell();draw()};else bind();
+  if(S.rep=="ano")$("#ano").onchange=async e=>{S.ano=+e.target.value;ajusta();await load();subnav();draw()};else bind();
   if($("#cic"))$("#cic").onchange=e=>{S.ciclo=+e.target.value;relat()};
   document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{S.rep=b.dataset.r;relat()});
   const rep=$("#rep");rep.innerHTML=S.rep=="sem"?rSem():S.rep=="mes"?rMes():rAno();
@@ -229,9 +233,9 @@ async function oracao(){
   $("#m").innerHTML=`<div class="team"><h3>Alvos de oração</h3>${ALVOS.map((t,i)=>`<div class="al"><b>${i+1}</b><span>${esc(t)}</span></div>`).join("")}</div>
   <div class="row"><button class="btn alt" id="dl">Baixar JPEG</button><button class="btn" id="sh">Enviar no WhatsApp</button></div>
   <div class="team"><h3>Mensagem que acompanha a imagem</h3><div style="white-space:pre-wrap;font-size:14px;color:var(--mut);margin-bottom:10px">${esc(MSG_ORACAO)}</div><button class="btn alt" id="cp">Copiar mensagem</button></div>
-  <div class="team"><h3>Pedidos de oração</h3><label class="fl">Seu nome (opcional)<input id="pn" maxlength="60" placeholder="Pode deixar em branco"></label>
+  ${ROLE?`<div class="team"><h3>Pedidos de oração</h3><label class="fl">Seu nome (opcional)<input id="pn" maxlength="60" placeholder="Pode deixar em branco"></label>
   <label class="fl">Pedido de oração<textarea id="pt" maxlength="600" placeholder="Escreva aqui o seu pedido"></textarea></label><button class="btn" id="pp">Publicar pedido</button></div>
-  <div class="team"><h3>Histórico de pedidos</h3><div id="hist" style="color:var(--mut)">Carregando…</div></div>`;
+  <div class="team"><h3>Histórico de pedidos</h3><div id="hist" style="color:var(--mut)">Carregando…</div></div>`:'<div class="msg">Líderes: entre na Área do Líder para publicar e ver os pedidos de oração.</div>'}`;
   const card=()=>{const t=document.createElement("div");t.innerHTML=cardOr();return t.firstChild};
   $("#dl").onclick=()=>exp(false,card(),"relogio-de-oracao.jpg");
   $("#sh").onclick=()=>exp(true,card(),"relogio-de-oracao.jpg",MSG_ORACAO);
@@ -240,10 +244,10 @@ async function oracao(){
     let l=[];try{l=await pedList()}catch(e){$("#hist").textContent="Erro ao carregar: "+(e.message||e);return}
     $("#hist").innerHTML=l.length?l.map(x=>`<div class="pd"><span class="pn">${esc(x.nome||"Anônimo")}</span><span class="pm">${dt(x.ts)}</span><p style="color:var(--txt)">${esc(x.texto)}</p>${ROLE.admin?`<button class="clr" data-pd="${esc(x.id)}">Apagar</button>`:""}</div>`).join(""):"Ainda não há pedidos. Seja o primeiro!";
     document.querySelectorAll("[data-pd]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar este pedido de oração?"))return;try{await pedDel(b.dataset.pd);hist()}catch(e){toast("Erro ao apagar: "+(e.message||e))}})};
-  $("#pp").onclick=async()=>{
+  if(ROLE)$("#pp").onclick=async()=>{
     const texto=$("#pt").value.trim();if(!texto)return toast("Escreva o pedido de oração");
     try{await pedAdd({nome:$("#pn").value.trim(),texto,ts:Date.now(),por:S.user});$("#pt").value="";$("#pn").value="";toast("Pedido publicado");hist()}catch(e){toast("Erro ao publicar: "+(e.message||e))}};
-  hist()}
+  if(ROLE)hist()}
 // ---------- escala da célula ----------
 const MOM=[["abertura","Abertura"],["quebra","Quebra Gelo"],["louvor","Louvor"],["palavra","Palavra e Apelo"],["kg","Kg do Amor"],["parceiro","Parceiro de Deus"],["cadeira","Cadeira Vazia"],["caixinha","Caixinha dos Milagres"],["avisos","Avisos"],["oracao","Oração e Benção Final"],["lanche","Lanche"]];
 const isoHoje=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -268,16 +272,104 @@ async function escala(){
   $("#esv").onclick=async()=>{if(await salvar())toast("Escala salva!")};
   const gerar=async share=>{await salvar();const t=document.createElement("div");t.innerHTML=escHtml(S.eEq,S.eData,vals());exp(share,t.firstElementChild,`escala-${S.eEq}-${S.eData}.jpg`)};
   $("#edl").onclick=()=>gerar(false);$("#esh").onclick=()=>gerar(true)}
-// ---------- login e início ----------
+// ---------- site público ----------
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),z2=n=>String(n).padStart(2,"0"),LOAD='<div class="msg">Carregando…</div>';
+const DS=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+const TABS=[["agenda","Agenda"],["celulas","Células"],["parceiro","Parceiro de Deus"],["oracao","Relógio de Oração"],["aniv","Aniversariantes"],["area","Área do Líder"]];
+async function gGet(c,w){
+  if(demo)return ls(c).filter(o=>w.every(([f,op,v])=>op=="=="?o[f]==v:op==">="?o[f]>=v:o[f]<=v));
+  let q=db.collection(c);w.forEach(x=>q=q.where(...x));return (await q.get()).docs.map(d=>({id:d.id,...d.data()}))}
+async function gSet(c,id,o){
+  id=id||uid();
+  if(demo){const a=ls(c).filter(x=>x.id!=id);a.push({...o,id});localStorage.setItem("rocha_"+c,JSON.stringify(a));return}
+  await db.collection(c).doc(id).set(o)}
+async function gDel(c,id){
+  if(demo){localStorage.setItem("rocha_"+c,JSON.stringify(ls(c).filter(x=>x.id!=id)));return}
+  await db.collection(c).doc(id).delete()}
+const hhmm=h=>h?h.replace(":","h"):"";
+function home(){
+  $("#app").innerHTML=`<div class="home"><img src="logo.jpg" alt="Rocha"><h1>EQUIPE ROCHA</h1><button class="btn" id="ent">Entrar</button></div>`;
+  $("#ent").onclick=()=>{location.hash="agenda"}}
+function route(){
+  const t=location.hash.slice(1);if(!TABS.some(x=>x[0]==t))return home();
+  if(!$("#nav"))$("#app").innerHTML=`${demo?'<div class="demo">Modo demonstração – os dados ficam só neste aparelho</div>':""}<div class="top"><a href="#"><img src="logo.jpg" alt="Início"></a><div><h1>Equipe Rocha</h1></div></div><nav id="nav">${TABS.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join("")}</nav><div id="sub"></div><main id="m"></main>`;
+  S.top=t;$("#sub").innerHTML="";
+  document.querySelectorAll("#nav button").forEach(b=>{b.classList.toggle("on",b.dataset.t==t);b.onclick=()=>{location.hash=b.dataset.t}});
+  {const n=$("#nav"),a=n.querySelector(".on");n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2}
+  ({agenda,celulas,parceiro,oracao,aniv,area})[t]()}
+// agenda
+const cal={a:hoje.getFullYear(),m:hoje.getMonth(),sel:null,ed:null,k:null,ev:[]};
+async function agenda(){
+  const pre=`${cal.a}-${z2(cal.m+1)}-`,k=pre;
+  if(cal.k!=k){$("#m").innerHTML=LOAD;try{cal.ev=await gGet("agenda",[["data",">=",pre+"01"],["data","<=",pre+"31"]]);cal.k=k}catch(e){return toast("Erro ao carregar: "+(e.message||e))}}
+  cal.ev.sort((x,y)=>(x.data+x.hora).localeCompare(y.data+y.hora));
+  const nd=new Date(cal.a,cal.m+1,0).getDate(),p0=new Date(cal.a,cal.m,1).getDay(),hj=isoHoje();
+  if(!cal.sel||!cal.sel.startsWith(pre))cal.sel=hj.startsWith(pre)?hj:pre+"01";
+  const has=d=>cal.ev.some(e=>e.data==d),item=e=>`<div class="pd"><span class="pn">${esc(e.titulo)}</span><span class="pm">${e.data.slice(8)}/${e.data.slice(5,7)}</span><p>${e.hora?hhmm(esc(e.hora)):"Horário a definir"}${e.local?" · "+esc(e.local):""}</p>${ROLE?`<button class="clr" data-ed="${e.id}">Editar</button> <button class="clr" data-dl="${e.id}">Apagar</button>`:""}</div>`;
+  const dia=cal.ev.filter(e=>e.data==cal.sel),ed=cal.ev.find(e=>e.id==cal.ed)||{};
+  let c="";for(let i=0;i<p0;i++)c+="<i></i>";
+  for(let d=1;d<=nd;d++){const iso=pre+z2(d);c+=`<button data-d="${iso}" class="${iso==cal.sel?"on":""} ${iso==hj?"hj":""} ${has(iso)?"ev":""}">${d}</button>`}
+  $("#m").innerHTML=`<div class="team"><div class="cn"><button id="pv">‹</button><b>${MES[cal.m]} ${cal.a}</b><button id="nx">›</button></div><div class="cg">${[..."DSTQQSS"].map(x=>`<span class="dw">${x}</span>`).join("")}${c}</div></div>
+  <div class="team"><h3>${cal.sel.slice(8)}/${cal.sel.slice(5,7)}</h3>${dia.length?dia.map(item).join(""):'<span style="color:var(--mut)">Nenhum evento neste dia.</span>'}</div>
+  <div class="team"><h3>Eventos de ${MES[cal.m]}</h3>${cal.ev.length?cal.ev.map(item).join(""):'<span style="color:var(--mut)">Nenhum evento neste mês.</span>'}</div>
+  ${ROLE?`<div class="team"><h3>${cal.ed?"Editar evento":"Adicionar evento"}</h3><label class="fl">Nome do evento<input id="at" maxlength="80" value="${esc(ed.titulo||"")}"></label><label class="fl">Dia<input type="date" id="ad" value="${ed.data||cal.sel}"></label><label class="fl">Horário<input type="time" id="ah" value="${esc(ed.hora||"")}"></label><label class="fl">Local<input id="al" maxlength="120" value="${esc(ed.local||"")}"></label><button class="btn" id="as">Salvar evento</button>${cal.ed?'<button class="btn alt" id="ac" style="margin-top:8px">Cancelar edição</button>':""}</div>`:""}`;
+  const mv=n=>{cal.m+=n;if(cal.m<0){cal.m=11;cal.a--}if(cal.m>11){cal.m=0;cal.a++}cal.ed=null;agenda()};
+  $("#pv").onclick=()=>mv(-1);$("#nx").onclick=()=>mv(1);
+  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{cal.sel=b.dataset.d;agenda()});
+  document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{cal.ed=b.dataset.ed;agenda();$("#at").scrollIntoView({block:"center"})});
+  document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar este evento?"))return;try{await gDel("agenda",b.dataset.dl);cal.k=null;agenda()}catch(e){toast("Erro: "+(e.message||e))}});
+  if($("#ac"))$("#ac").onclick=()=>{cal.ed=null;agenda()};
+  if($("#as"))$("#as").onclick=async()=>{
+    const o={titulo:$("#at").value.trim(),data:$("#ad").value,hora:$("#ah").value,local:$("#al").value.trim(),por:S.user,ts:Date.now()};
+    if(!o.titulo||!o.data)return toast("Preencha o nome e o dia");
+    try{await gSet("agenda",cal.ed,o);cal.ed=null;cal.k=null;cal.a=+o.data.slice(0,4);cal.m=+o.data.slice(5,7)-1;cal.sel=o.data;toast("Evento salvo");agenda()}catch(e){toast("Erro ao salvar: "+(e.message||e))}}}
+// células
+const cel={ed:null},waUrl=n=>{let d=String(n||"").replace(/\D/g,"");if(d.length&&d.length<=11)d="55"+d;return "https://wa.me/"+d};
+async function celulas(){
+  $("#m").innerHTML=LOAD;const D={};try{(await gGet("celulas",[])).forEach(x=>D[x.id]=x)}catch(e){toast("Erro ao carregar: "+(e.message||e))}
+  const pode=id=>ROLE&&(ROLE.admin||ROLE.eq==id),td='<span style="color:var(--mut)">A definir</span>';
+  $("#m").innerHTML=EQ.map(id=>{const o=D[id]||{},ls_=o.lideres!=null?o.lideres:lidTxt(id);
+    if(cel.ed==id)return `<div class="team ci"><h3>${nm(id)}</h3><label class="fl">Líderes<input id="cl" value="${esc(ls_)}"></label><label class="fl">Endereço<input id="ce" value="${esc(o.endereco||"")}"></label><label class="fl">Dia<select id="cd"><option value="">A definir</option>${DS.map(d=>`<option ${d==o.dia?"selected":""}>${d}</option>`).join("")}</select></label><label class="fl">Horário<input type="time" id="ch" value="${esc(o.horario||"")}"></label><label class="fl">WhatsApp do líder (com DDD)<input type="tel" id="cw" value="${esc(o.whatsapp||"")}"></label><button class="btn" id="cs">Salvar</button><button class="btn alt" id="cc" style="margin-top:8px">Cancelar</button></div>`;
+    return `<div class="team ci"><div class="th"><h3>${nm(id)}</h3>${pode(id)?`<button class="clr" data-ce="${id}" style="color:var(--sand);border-color:var(--brown)">Editar</button>`:""}</div><p><small>Líderes</small><br>${ls_?esc(ls_):td}</p><p><small>Endereço</small><br>${o.endereco?`${esc(o.endereco)} · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.endereco)}" target="_blank" rel="noopener">Ver no mapa</a>`:td}</p><p><small>Dia e horário</small><br>${o.dia||o.horario?esc(o.dia||"")+(o.horario?" às "+hhmm(esc(o.horario)):""):td}</p>${o.whatsapp?`<a class="wa" target="_blank" rel="noopener" href="${waUrl(o.whatsapp)}?text=${encodeURIComponent("Olá! Gostaria de saber mais sobre a Célula "+nm(id)+".")}">Falar com o líder no WhatsApp</a>`:""}</div>`}).join("");
+  document.querySelectorAll("[data-ce]").forEach(b=>b.onclick=()=>{cel.ed=b.dataset.ce;celulas()});
+  if($("#cc"))$("#cc").onclick=()=>{cel.ed=null;celulas()};
+  if($("#cs"))$("#cs").onclick=async()=>{const id=cel.ed;try{await gSet("celulas",id,{lideres:$("#cl").value.trim(),endereco:$("#ce").value.trim(),dia:$("#cd").value,horario:$("#ch").value,whatsapp:$("#cw").value.trim(),por:S.user,ts:Date.now()});cel.ed=null;toast("Salvo!");celulas()}catch(e){toast("Erro ao salvar: "+(e.message||e))}}}
+// parceiro de deus
+function parceiro(){$("#m").innerHTML=`<div class="team" style="text-align:center"><h3>Parceiro de Deus</h3><p style="font-size:17px;line-height:1.5">Faça parte desse projeto e ajude o reino a expandir e chegar naqueles que ainda precisam conhecer o nome de Jesus.</p><img class="qr" src="parceiro-de-deus-qr.jpg" alt="QR Code Parceiro de Deus"></div>`}
+// aniversariantes
+const an={m:hoje.getMonth()+1};
+async function aniv(){
+  $("#m").innerHTML=LOAD;let l=[];try{l=await gGet("aniversarios",[["mes","==",an.m]])}catch(e){toast("Erro ao carregar: "+(e.message||e))}
+  l.sort((x,y)=>x.dia-y.dia);
+  $("#m").innerHTML=`<div class="team"><div class="cn"><button id="pv">‹</button><b>${MES[an.m-1]}</b><button id="nx">›</button></div>${l.length?l.map(x=>`<div class="al"><b>${x.dia}</b><span style="flex:1">${esc(x.nome)}</span>${ROLE?`<button class="clr" data-dl="${x.id}">Apagar</button>`:""}</div>`).join(""):'<span style="color:var(--mut)">Nenhum aniversariante neste mês.</span>'}</div>
+  ${ROLE?`<div class="team"><h3>Adicionar aniversariante</h3><label class="fl">Nome<input id="an" maxlength="60"></label><label class="fl">Dia<input id="ad" type="number" inputmode="numeric" min="1" max="31"></label><label class="fl">Mês<select id="am">${opts(MES.map((m,i)=>[i+1,m]),an.m)}</select></label><button class="btn" id="as">Adicionar</button></div>`:""}`;
+  const mv=n=>{an.m+=n;if(an.m<1)an.m=12;if(an.m>12)an.m=1;aniv()};$("#pv").onclick=()=>mv(-1);$("#nx").onclick=()=>mv(1);
+  document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar este aniversariante?"))return;try{await gDel("aniversarios",b.dataset.dl);aniv()}catch(e){toast("Erro: "+(e.message||e))}});
+  if($("#as"))$("#as").onclick=async()=>{const nome=$("#an").value.trim(),dia=Math.round(+$("#ad").value),mes=+$("#am").value;
+    if(!nome||!(dia>=1&&dia<=31))return toast("Preencha o nome e um dia de 1 a 31");
+    try{await gSet("aniversarios",null,{nome,dia,mes,por:S.user,ts:Date.now()});an.m=mes;toast("Adicionado");aniv()}catch(e){toast("Erro ao salvar: "+(e.message||e))}}}
+// área do líder
+function subnav(){
+  if(!ROLE||S.top!="area")return;
+  if((!ROLE.admin&&S.aba=="rel")||S.aba=="or")S.aba="lan";
+  const T=[["lan","Lançar"],...(ROLE.admin?[["rel","Relatórios"]]:[]),["esc","Escala da Célula"]];
+  $("#sub").innerHTML=`<div class="who"><span>${ROLE.admin?"Administrador":"Célula "+nm(ROLE.eq)}${S.user?" · "+esc(S.user):""}</span>${demo?"":'<button class="link" id="sair">Sair</button>'}</div><nav class="sn">${T.map(([k,l])=>`<button data-a="${k}" class="${k==S.aba?"on":""}">${l}</button>`).join("")}</nav>`;
+  document.querySelectorAll(".sn button").forEach(b=>b.onclick=()=>{S.aba=b.dataset.a;subnav();draw()});
+  if(!demo)$("#sair").onclick=()=>au.signOut()}
+function area(){
+  if(!demo&&!S.authReady){$("#m").innerHTML=LOAD;return}
+  if(!ROLE){S.semAcesso?`${$("#m").innerHTML=`<div class="team"><p>Este e-mail (${esc(S.user)}) ainda não tem acesso a nenhuma célula. Fale com o administrador.</p><button class="btn" id="sair">Sair</button></div>`}`&&($("#sair").onclick=()=>au.signOut()):login();return}
+  subnav();draw()}
 function login(msg=""){
-  $("#app").innerHTML=`<div class="login"><img src="logo.jpg" alt="Rocha"><div style="height:14px"></div><input id="em" type="email" placeholder="E-mail" autocomplete="username"><input id="pw" type="password" placeholder="Senha" autocomplete="current-password"><button class="btn" id="go" style="margin-top:8px">Entrar</button><p style="color:#e9a">${msg}</p></div>`;
-  $("#go").onclick=async()=>{try{await au.signInWithEmailAndPassword($("#em").value.trim(),$("#pw").value)}catch(e){login("E-mail ou senha incorretos.")}}}
-async function start(sess){
-  if(!sess)return login();S.user=sess.user.email;
-  const p=papel(S.user);
-  if(!p){$("#app").innerHTML=`<div class="login"><img src="logo.jpg" alt="Rocha"><p style="margin:16px 0">Este e-mail (${esc(S.user)}) ainda não tem acesso a nenhuma célula. Fale com o administrador.</p><button class="btn" id="sair">Sair</button></div>`;$("#sair").onclick=()=>au.signOut();return}
-  ROLE=p;S.aba="lan";
-  try{await load()}catch(e){toast("Erro ao carregar: "+(e.message||e))}shell();draw()}
-if(demo)load().then(()=>{shell();draw()});
-else au.onAuthStateChanged(u=>start(u?{user:u}:null));
+  $("#m").innerHTML=`<div class="team"><h3>Área do Líder</h3><p style="color:var(--mut)">Acesso restrito aos líderes.</p><input id="em" type="email" placeholder="E-mail" autocomplete="username" style="width:100%;margin:6px 0"><input id="pw" type="password" placeholder="Senha" autocomplete="current-password" style="width:100%;margin:6px 0"><button class="btn" id="go" style="margin-top:8px">Entrar</button><p style="color:#e9a">${msg}</p></div>`;
+  const go=async()=>{try{await au.signInWithEmailAndPassword($("#em").value.trim(),$("#pw").value)}catch(e){login("E-mail ou senha incorretos.")}};
+  $("#go").onclick=go;$("#pw").onkeydown=e=>{if(e.key=="Enter")go()}}
+function authChanged(u){
+  S.authReady=true;S.semAcesso=false;
+  if(!u){ROLE=null;S.user="";return route()}
+  S.user=u.email;const p=papel(u.email);
+  if(!p){ROLE=null;S.semAcesso=true;return route()}
+  ROLE=p;load().catch(e=>toast("Erro ao carregar: "+(e.message||e))).finally(route)}
+window.onhashchange=route;
+if(demo){S.authReady=true;load().then(route)}else{route();au.onAuthStateChanged(authChanged)}
 </script></body></html>
