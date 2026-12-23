@@ -370,7 +370,12 @@ async function celulas(){
   if($("#cc"))$("#cc").onclick=()=>{cel.ed=null;celulas()};
   if($("#cs"))$("#cs").onclick=async()=>{const id=cel.ed;try{await gSet("celulas",id,{lideres:$("#cl").value.trim(),endereco:$("#ce").value.trim(),dia:$("#cd").value,horario:$("#ch").value,whatsapp:$("#cw").value.trim(),por:S.user,ts:Date.now()});cel.ed=null;toast("Salvo!");celulas()}catch(e){toast("Erro ao salvar: "+(e.message||e))}}}
 // parceiro de deus
-function parceiro(){$("#m").innerHTML=`<div class="team" style="text-align:center"><h3>Parceiro de Deus</h3><p style="font-size:17px;line-height:1.5">Faça parte desse projeto e ajude o reino a expandir e chegar naqueles que ainda precisam conhecer o nome de Jesus.</p><img class="qr" src="parceiro-de-deus-qr.jpg" alt="QR Code Parceiro de Deus"></div>`}
+const PIX="00020126430014BR.GOV.BCB.PIX0121itajaipd@cesnt.com.br5204000053039865802BR5906ITAJAI6006ITAJAI62100506PD17066304C215",PD_TXT="Faça parte desse projeto e ajude o reino a expandir e chegar naqueles que ainda precisam conhecer o nome de Jesus.";
+function parceiro(){
+  $("#m").innerHTML=`<div class="team" style="text-align:center"><h3>Parceiro de Deus</h3><p style="font-size:17px;line-height:1.5">${PD_TXT}</p><img class="qr" src="parceiro-de-deus-qr.jpg" alt="QR Code Parceiro de Deus"><button class="btn alt" id="cp" style="margin-top:12px">Copiar código do QR Code</button><div class="row"><button class="btn alt" id="jd">Baixar JPEG</button><button class="btn" id="jw">Enviar no WhatsApp</button></div></div>`;
+  $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(PIX)}catch(e){const t=document.createElement("textarea");t.value=PIX;document.body.append(t);t.select();document.execCommand("copy");t.remove()}toast("Código copiado!")};
+  const g=share=>{const t=document.createElement("div");t.innerHTML=`<div class="r"><div class="rh"><img src="logo.jpg"><div><h2>EQUIPE ROCHA</h2><p><b>Parceiro de Deus</b></p></div></div><p style="font-size:26px;line-height:1.5;text-align:center;margin:28px 20px">${PD_TXT}</p><div style="text-align:center"><img class="qr" style="width:420px;margin:0 0 28px" src="parceiro-de-deus-qr.jpg"></div></div>`;exp(share,t.firstElementChild,"parceiro-de-deus.jpg")};
+  $("#jd").onclick=()=>g(false);$("#jw").onclick=()=>g(true)}
 // aniversariantes
 const an={m:hoje.getMonth()+1};
 async function aniv(){
